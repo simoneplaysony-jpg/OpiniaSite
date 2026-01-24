@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <title>Opinia - Login</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bulma@0.9.4/css/bulma.min.css">
+    <style>
+        body { background: #121212; height: 100vh; display: flex; align-items: center; justify-content: center; }
+        .box { background: #1f1f1f; width: 400px; }
+    </style>
+</head>
+<body>
+    <div class="box">
+        <h1 class="title has-text-white">Accedi a Opinia</h1>
+        <div class="field">
+            <label class="label has-text-grey-light">Email</label>
+            <input class="input" type="email" id="email" placeholder="mario@mail.it">
+        </div>
+        <div class="field">
+            <label class="label has-text-grey-light">Password</label>
+            <input class="input" type="password" id="password" placeholder="******">
+        </div>
+        <button class="button is-warning is-fullwidth" onclick="eseguiLogin()">Entra</button>
+        <p class="has-text-centered mt-3"><a href="#" class="has-text-grey">Non hai un account? Registrati</a></p>
+    </div>
+
+    <script>
+        function eseguiLogin() {
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+
+            fetch('http://localhost:3000/auth/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email, password })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.user) {
+                    // Salviamo i dati dell'utente nel browser (Sessione locale)
+                    localStorage.setItem('utente', JSON.stringify(data.user));
+                    alert('Bentornato ' + data.user.username);
+                    window.location.href = 'index.html'; // Torna alla home
+                } else {
+                    alert('Errore: ' + data.error);
+                }
+            });
+        }
+    </script>
+</body>
+</html>

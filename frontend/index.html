@@ -80,6 +80,18 @@
         <button class="modal-close is-large" aria-label="close" onclick="chiudiModal()"></button>
     </div>
 
+<script >
+    // Controlla se l'utente è loggato
+const utenteLoggato = JSON.parse(localStorage.getItem('utente'));
+
+if (!utenteLoggato) {
+    // Se non è loggato, rimandalo al login
+    window.location.href = 'login.html';
+} else {
+    console.log("Stai navigando come: " + utenteLoggato.username);
+}
+</script>
+
     <script>
         const griglia = document.getElementById('griglia-opere');
 

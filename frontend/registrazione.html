@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Opinia - Registrazione</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bulma@0.9.4/css/bulma.min.css">
+    <style>
+        body { background: #121212; height: 100vh; display: flex; align-items: center; justify-content: center; }
+        .box { background: #1f1f1f; width: 450px; border-radius: 12px; }
+        .input { background: #2c2c2c; border-color: #444; color: white; }
+        .input:focus { border-color: #ff9800; box-shadow: none; }
+    </style>
+</head>
+<body>
+    <div class="box p-6">
+        <h1 class="title has-text-white has-text-centered">Crea Account</h1>
+        
+        <div class="field">
+            <label class="label has-text-grey-light">Username</label>
+            <div class="control">
+                <input class="input" type="text" id="username" placeholder="Es. MarioRossi">
+            </div>
+        </div>
+
+        <div class="field">
+            <label class="label has-text-grey-light">Email</label>
+            <div class="control">
+                <input class="input" type="email" id="email" placeholder="mario@mail.it">
+            </div>
+        </div>
+
+        <div class="field">
+            <label class="label has-text-grey-light">Password</label>
+            <div class="control">
+                <input class="input" type="password" id="password" placeholder="******">
+            </div>
+        </div>
+
+        <button class="button is-warning is-fullwidth mt-4" onclick="eseguiRegistrazione()">Registrati</button>
+        
+        <p class="has-text-centered mt-4">
+            <a href="login.html" class="has-text-grey-light is-size-7">Hai già un account? Accedi qui</a>
+        </p>
+    </div>
+
+    <script>
+        function eseguiRegistrazione() {
+            const username = document.getElementById('username').value;
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+
+            if (!username || !email || !password) {
+                alert("Compila tutti i campi!");
+                return;
+            }
+
+            fetch('http://localhost:3000/auth/register', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ username, email, password })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.message) {
+                    alert('Registrazione completata! Ora puoi accedere.');
+                    window.location.href = 'login.html';
+                } else {
+                    alert('Errore: ' + (data.error || 'Qualcosa è andato storto'));
+                }
+            })
+            .catch(err => console.error("Errore fetch:", err));
+        }
+    </script>
+</body>
+</html>

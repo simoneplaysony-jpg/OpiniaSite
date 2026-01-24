@@ -4,6 +4,8 @@
 const express = require('express');
 const sql = require('mssql');
 const cors = require('cors');
+const bcrypt = require('bcrypt');
+
 
 const app = express();
 app.use(cors());
@@ -112,6 +114,73 @@ app.delete('/opere/:id', async (req, res) => {
         res.status(500).json({ error: 'Errore server' });
     }
 });
+
+app.post('/auth/register', async (req, res) => {
+    try {
+        const { username, email, password } = req.body;
+
+        if (!username || !email || !password) {
+            return res.status(400).json({ error: 'Campi mancanti' });
+        }
+
+        const hashedPassword = await bcrypt.hash(password, 10);
+        const pool = await getPool();
+
+        await pool.request()
+            .input('username', sql.VarChar(50), username)
+            .input('email', sql.VarChar(100), email)
+            .input('password', sql.VarChar(255), hashedPassword)
+            .query(`
+                INSERT INTO dbo.Utente
+                (username, email, password_hash, data_registrazione)
+                VALUES
+                (@username, @email, @password, GETDATE())
+            `);
+
+        res.status(201).json({ message: 'Utente registrato' });
+    } catch (err) {
+        res.status(500).json({ error: 'Email già usata o errore server' });
+    }
+});
+
+
+app.post('/auth/login', async (req, res) => {
+    try {
+        const { email, password } = req.body;
+        const pool = await getPool();
+
+        const result = await pool.request()
+            .input('email', sql.VarChar(100), email)
+            .query('SELECT * FROM dbo.Utente WHERE email = @email');
+
+        if (result.recordset.length === 0) {
+            return res.status(401).json({ error: 'Credenziali errate' });
+        }
+
+        const user = result.recordset[0];
+        const ok = await bcrypt.compare(password, user.password_hash);
+
+        if (!ok) {
+            return res.status(401).json({ error: 'Credenziali errate' });
+        }
+
+        res.json({
+            message: 'Login ok',
+            user: {
+                id: user.id_utente,
+                username: user.username,
+                email: user.email
+            }
+        });
+    } catch (err) {
+        res.status(500).json({ error: 'Errore server' });
+    }
+
+    
+});
+
+
+
 
 // ==========================
 // AVVIO SERVER
