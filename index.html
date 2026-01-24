@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Opinia - Media Tracker</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bulma@0.9.4/css/bulma.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body { background-color: #121212; color: #eee; min-height: 100vh; }
+        .hero { background-color: #121212; border-bottom: 1px solid #333; }
+        .card { background-color: #1c1c1c; border-radius: 12px; border: 1px solid #333; transition: 0.3s; height: 100%; }
+        .card:hover { transform: translateY(-5px); border-color: #ff9800; }
+        .title { color: #fff !important; }
+        .add-button { 
+            position: fixed; bottom: 30px; right: 30px; 
+            width: 65px; height: 65px; border-radius: 50%;
+            background: #ff9800; border: none; color: white;
+            font-size: 28px; cursor: pointer; box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+            z-index: 99; transition: 0.2s;
+        }
+        .add-button:hover { transform: scale(1.1); background: #ffa726; }
+        .star-yellow { color: #ff9800; margin-right: 2px; }
+        .tag.is-libro { background-color: #4caf50; }
+        .tag.is-gioco { background-color: #2196f3; }
+    </style>
+</head>
+<body>
+
+    <section class="hero is-small">
+        <div class="hero-body">
+            <div class="container">
+                <h1 class="title">Opinia</h1>
+                <p class="subtitle has-text-grey">La tua collezione digitale</p>
+            </div>
+        </div>
+    </section>
+
+    <div class="container p-5">
+        <div id="griglia-opere" class="columns is-multiline"></div>
+    </div>
+
+    <button class="add-button" onclick="apriModal()">
+        <i class="fas fa-plus"></i>
+    </button>
+
+    <div id="modal-aggiungi" class="modal">
+        <div class="modal-background" onclick="chiudiModal()"></div>
+        <div class="modal-content">
+            <div class="box has-background-dark has-text-white">
+                <h3 class="title is-4">Aggiungi alla Libreria</h3>
+                <div class="field">
+                    <label class="label has-text-grey-light">Titolo</label>
+                    <input class="input" type="text" id="in-titolo" placeholder="Esempio: Spider-Man 2">
+                </div>
+                <div class="field">
+    <label class="label has-text-grey-light">URL Copertina (Immagine)</label>
+    <input class="input" type="text" id="in-cover" placeholder="Incolla il link dell'immagine qui">
+</div>
+                <div class="field">
+                    <label class="label has-text-grey-light">Tipo</label>
+                    <div class="select is-fullwidth">
+                        <select id="in-tipo">
+                            <option value="LIBRO">Libro</option>
+                            <option value="GIOCO">Videogioco</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="field">
+                    <label class="label has-text-grey-light">Voto (Stelle)</label>
+                    <input class="input" type="number" id="in-stelle" min="1" max="5" value="5">
+                </div>
+                <div class="field">
+                    <label class="label has-text-grey-light">Descrizione</label>
+                    <textarea class="textarea" id="in-desc" placeholder="Cosa ne pensi?"></textarea>
+                </div>
+                <button class="button is-warning is-fullwidth" onclick="salvaNuova()">Salva nel Catalogo</button>
+            </div>
+        </div>
+        <button class="modal-close is-large" aria-label="close" onclick="chiudiModal()"></button>
+    </div>
+
+    <script>
+        const griglia = document.getElementById('griglia-opere');
+
+        function caricaOpere() {
+    fetch('http://localhost:3000/opere')
+        .then(res => res.json())
+        .then(data => {
+            griglia.innerHTML = '';
+            data.forEach(o => {
+                const stelleHtml = '<i class="fas fa-star star-yellow"></i>'.repeat(o.stelle || 0);
+                const tagClass = o.tipo === 'LIBRO' ? 'is-libro' : 'is-gioco';
+                
+               
+                const coverUrl = o.copertina_url || 'https://via.placeholder.com/300x450/2c2c2c/888888?text=Nessuna+Cover';
+
+                griglia.innerHTML += `
+                    <div class="column is-12-mobile is-4-tablet is-3-desktop">
+                        <div class="card">
+                            <div class="card-image">
+                                <figure class="image is-2by3">
+                                    <img src="${coverUrl}" alt="Cover" style="object-fit: cover; border-radius: 12px 12px 0 0;">
+                                </figure>
+                                <button class="delete is-medium" 
+                                        style="position: absolute; top: 10px; right: 10px; background-color: rgba(255,0,0,0.6);" 
+                                        onclick="eliminaOpera(${o.id_opera})"></button>
+                            </div>
+                            <div class="card-content p-4">
+                                <span class="tag ${tagClass} is-pulled-right">${o.tipo}</span>
+                                <p class="title is-5 mb-2">${o.titolo}</p>
+                                <div class="mb-3">${stelleHtml}</div>
+                                <p class="has-text-grey is-size-7 is-italic">${o.descrizione || ''}</p>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+        });
+}
+
+
+function eliminaOpera(id) {
+    if(confirm("Vuoi davvero eliminare questa opera dalla tua collezione?")) {
+        fetch(`http://localhost:3000/opere/${id}`, { method: 'DELETE' })
+            .then(() => caricaOpere());
+    }
+}
+
+        function apriModal() { document.getElementById('modal-aggiungi').classList.add('is-active'); }
+        function chiudiModal() { document.getElementById('modal-aggiungi').classList.remove('is-active'); }
+
+        function salvaNuova() {
+            const nuovaOpera = {
+                titolo: document.getElementById('in-titolo').value,
+                tipo: document.getElementById('in-tipo').value,
+                stelle: document.getElementById('in-stelle').value,
+                descrizione: document.getElementById('in-desc').value
+            };
+
+            fetch('http://localhost:3000/opere', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(nuovaOpera)
+            })
+            .then(() => {
+                chiudiModal();
+                caricaOpere(); // Ricarica la lista aggiornata
+                // Pulisce i campi
+                document.getElementById('in-titolo').value = '';
+                document.getElementById('in-desc').value = '';
+            });
+        }
+
+        caricaOpere();
+    </script>
+</body>
+</html>
