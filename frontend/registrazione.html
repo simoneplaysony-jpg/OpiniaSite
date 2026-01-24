@@ -10,6 +10,17 @@
         .box { background: #1f1f1f; width: 450px; border-radius: 12px; }
         .input { background: #2c2c2c; border-color: #444; color: white; }
         .input:focus { border-color: #ff9800; box-shadow: none; }
+        html, body {
+    height: 100%; /* Forza l'altezza al 100% del browser */
+    margin: 0;    /* Rimuove margini bianchi esterni */
+    background-color: #0b0b0b; /* Colore di sfondo uguale a quello del sito */
+}
+
+body {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh; /* Assicura che lo sfondo nero copra tutto lo schermo */
+}
     </style>
 </head>
 <body>

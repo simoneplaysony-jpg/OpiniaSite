@@ -5,46 +5,51 @@
     <title>Opinia - Login</title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bulma@0.9.4/css/bulma.min.css">
     <style>
-        body { background: #121212; height: 100vh; display: flex; align-items: center; justify-content: center; }
-        .box { background: #1f1f1f; width: 400px; }
+        body { background: #0b0b0b; height: 100vh; display: flex; align-items: center; justify-content: center; }
+        .box { background: #161616; width: 350px; border: 1px solid #333; }
+        .input { background: #222 !important; border: 1px solid #444 !important; color: rgb(0, 0, 0) !important; }
+        #error-msg { color: #ff3860; font-size: 0.85rem; margin-top: 10px; display: none; }
+        html, body {
+    height: 100%; /* Forza l'altezza al 100% del browser */
+    margin: 0;    /* Rimuove margini bianchi esterni */
+    background-color: #0b0b0b; /* Colore di sfondo uguale a quello del sito */
+}
+
+body {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh; /* Assicura che lo sfondo nero copra tutto lo schermo */
+}
     </style>
 </head>
 <body>
-    <div class="box">
-        <h1 class="title has-text-white">Accedi a Opinia</h1>
-        <div class="field">
-            <label class="label has-text-grey-light">Email</label>
-            <input class="input" type="email" id="email" placeholder="mario@mail.it">
-        </div>
-        <div class="field">
-            <label class="label has-text-grey-light">Password</label>
-            <input class="input" type="password" id="password" placeholder="******">
-        </div>
-        <button class="button is-warning is-fullwidth" onclick="eseguiLogin()">Entra</button>
-        <p class="has-text-centered mt-3"><a href="#" class="has-text-grey">Non hai un account? Registrati</a></p>
+    <div class="box p-5">
+        <h1 class="title is-4 has-text-white has-text-centered">Accedi</h1>
+        <div class="field"><label class="label has-text-grey-light">Email</label><input class="input" type="email" id="email"></div>
+        <div class="field"><label class="label has-text-grey-light">Password</label><input class="input" type="password" id="password"></div>
+        <button class="button is-warning is-fullwidth mt-4" onclick="eseguiLogin()">Entra</button>
+        <div id="error-msg">Email o password errati.</div>
     </div>
 
     <script>
-        function eseguiLogin() {
+        async function eseguiLogin() {
             const email = document.getElementById('email').value;
             const password = document.getElementById('password').value;
+            const errorMsg = document.getElementById('error-msg');
 
-            fetch('http://localhost:3000/auth/login', {
+            const res = await fetch('http://localhost:3000/auth/login', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ email, password })
-            })
-            .then(res => res.json())
-            .then(data => {
-                if (data.user) {
-                    // Salviamo i dati dell'utente nel browser (Sessione locale)
-                    localStorage.setItem('utente', JSON.stringify(data.user));
-                    alert('Bentornato ' + data.user.username);
-                    window.location.href = 'index.html'; // Torna alla home
-                } else {
-                    alert('Errore: ' + data.error);
-                }
             });
+            const data = await res.json();
+
+            if (data.user) {
+                localStorage.setItem('utente', JSON.stringify(data.user));
+                window.location.href = 'index.html';
+            } else {
+                errorMsg.style.display = 'block'; // Mostra errore sul sito
+            }
         }
     </script>
 </body>

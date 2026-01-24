@@ -2,169 +2,207 @@
 <html lang="it">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Opinia - Media Tracker</title>
+    <title>Opinia | Home</title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bulma@0.9.4/css/bulma.min.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <style>
-        body { background-color: #121212; color: #eee; min-height: 100vh; }
-        .hero { background-color: #121212; border-bottom: 1px solid #333; }
-        .card { background-color: #1c1c1c; border-radius: 12px; border: 1px solid #333; transition: 0.3s; height: 100%; }
-        .card:hover { transform: translateY(-5px); border-color: #ff9800; }
-        .title { color: #fff !important; }
-        .add-button { 
-            position: fixed; bottom: 30px; right: 30px; 
-            width: 65px; height: 65px; border-radius: 50%;
-            background: #ff9800; border: none; color: white;
-            font-size: 28px; cursor: pointer; box-shadow: 0 4px 20px rgba(0,0,0,0.5);
-            z-index: 99; transition: 0.2s;
+        :root { --accent: #ff9800; --bg: #0b0b0b; --card-bg: #161616; }
+        
+        /* CORREZIONE BARRA BIANCA */
+        html, body {
+            height: 100%;
+            margin: 0;
+            background-color: var(--bg) !important;
         }
-        .add-button:hover { transform: scale(1.1); background: #ffa726; }
-        .star-yellow { color: #ff9800; margin-right: 2px; }
-        .tag.is-libro { background-color: #4caf50; }
-        .tag.is-gioco { background-color: #2196f3; }
+        
+        body { 
+            color: #e0e0e0; 
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh; 
+            padding-top: 4rem;
+        }
+
+        .navbar { background: rgba(11,11,11,0.95) !important; border-bottom: 1px solid #222; }
+        .card { background: var(--card-bg); border-radius: 12px; border: 1px solid #222; cursor: pointer; transition: 0.3s; height: 100%; }
+        .card:hover { border-color: var(--accent); transform: translateY(-5px); }
+        .feed-card { background: #1a1a1a; border-radius: 12px; border: 1px solid #333; padding: 1rem; }
+        .star-rating { color: var(--accent); }
+        
+        /* RICERCA INTERATTIVA */
+        .search-results { background: #161616; padding: 1.5rem; border-radius: 15px; display: none; margin-bottom: 2rem; border: 1px solid #333; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+        .input.is-interactive { border-radius: 20px; border: 2px solid #333; transition: 0.3s; }
+        .input.is-interactive:focus { border-color: var(--accent); box-shadow: none; }
+
+        #notification-container { position: fixed; bottom: 20px; right: 20px; z-index: 9999; }
+        .custom-toast { background: #333; color: white; padding: 15px 25px; border-radius: 8px; border-left: 5px solid var(--accent); margin-top: 10px; animation: slideIn 0.3s ease-out; }
+        @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
     </style>
 </head>
 <body>
+    <div id="notification-container"></div>
 
-    <section class="hero is-small">
-        <div class="hero-body">
-            <div class="container">
-                <h1 class="title">Opinia</h1>
-                <p class="subtitle has-text-grey">La tua collezione digitale</p>
+    <nav class="navbar is-fixed-top">
+        <div class="container">
+            <div class="navbar-brand"><a class="navbar-item is-size-4 has-text-weight-bold has-text-white" href="index.html">OPINIA</a></div>
+            <div class="navbar-end">
+                <a class="navbar-item has-text-white" href="profilo.html"><i class="fas fa-user-circle mr-2"></i> Profilo</a>
+                <div class="navbar-item"><button class="button is-ghost has-text-danger is-small" onclick="logout()">Logout</button></div>
             </div>
         </div>
-    </section>
+    </nav>
 
-    <div class="container p-5">
-        <div id="griglia-opere" class="columns is-multiline"></div>
-    </div>
+    <div class="container px-4 mt-6">
+        <h2 class="title is-4 has-text-white" style="border-left: 4px solid var(--accent); padding-left: 10px;">Attività Community</h2>
+        <div id="feed-recenti" class="columns is-multiline mb-6"></div>
 
-    <button class="add-button" onclick="apriModal()">
-        <i class="fas fa-plus"></i>
-    </button>
+        <hr style="background: #222">
 
-    <div id="modal-aggiungi" class="modal">
-        <div class="modal-background" onclick="chiudiModal()"></div>
-        <div class="modal-content">
-            <div class="box has-background-dark has-text-white">
-                <h3 class="title is-4">Aggiungi alla Libreria</h3>
+        <div class="columns is-centered mb-5">
+            <div class="column is-8">
                 <div class="field">
-                    <label class="label has-text-grey-light">Titolo</label>
-                    <input class="input" type="text" id="in-titolo" placeholder="Esempio: Spider-Man 2">
-                </div>
-                <div class="field">
-    <label class="label has-text-grey-light">URL Copertina (Immagine)</label>
-    <input class="input" type="text" id="in-cover" placeholder="Incolla il link dell'immagine qui">
-</div>
-                <div class="field">
-                    <label class="label has-text-grey-light">Tipo</label>
-                    <div class="select is-fullwidth">
-                        <select id="in-tipo">
-                            <option value="LIBRO">Libro</option>
-                            <option value="GIOCO">Videogioco</option>
-                        </select>
+                    <div class="control has-icons-left">
+                        <input id="globalSearch" class="input is-interactive is-dark" type="text" 
+                               placeholder="Cerca un libro o un gioco mentre scrivi..." 
+                               oninput="debounceSearch()">
+                        <span class="icon is-small is-left"><i class="fas fa-search"></i></span>
+                    </div>
+                    <div class="is-flex is-justify-content-center mt-2">
+                        <label class="checkbox mr-3"><input type="radio" name="searchType" value="GIOCO" checked onchange="debounceSearch()"> Giochi</label>
+                        <label class="checkbox"><input type="radio" name="searchType" value="LIBRO" onchange="debounceSearch()"> Libri</label>
                     </div>
                 </div>
-                <div class="field">
-                    <label class="label has-text-grey-light">Voto (Stelle)</label>
-                    <input class="input" type="number" id="in-stelle" min="1" max="5" value="5">
-                </div>
-                <div class="field">
-                    <label class="label has-text-grey-light">Descrizione</label>
-                    <textarea class="textarea" id="in-desc" placeholder="Cosa ne pensi?"></textarea>
-                </div>
-                <button class="button is-warning is-fullwidth" onclick="salvaNuova()">Salva nel Catalogo</button>
             </div>
         </div>
-        <button class="modal-close is-large" aria-label="close" onclick="chiudiModal()"></button>
+
+        <div id="searchSection" class="search-results">
+            <div class="is-flex is-justify-content-space-between mb-4">
+                <h3 class="title is-5 has-text-white">Consigliati per te</h3>
+                <button class="delete" onclick="chiudiRicerca()"></button>
+            </div>
+            <div id="resultsGrid" class="columns is-multiline"></div>
+        </div>
+
+        <h2 class="title is-4 has-text-white mt-6">La tua Collezione</h2>
+        <div id="myLibrary" class="columns is-multiline"></div>
     </div>
 
-<script >
-    // Controlla se l'utente è loggato
-const utenteLoggato = JSON.parse(localStorage.getItem('utente'));
-
-if (!utenteLoggato) {
-    // Se non è loggato, rimandalo al login
-    window.location.href = 'login.html';
-} else {
-    console.log("Stai navigando come: " + utenteLoggato.username);
-}
-</script>
+    <div id="modal-review" class="modal">
+        <div class="modal-background" onclick="chiudiModal()"></div>
+        <div class="modal-content"><div class="box has-background-dark has-text-white">
+            <h2 id="modal-titolo" class="title is-4 has-text-warning"></h2>
+            <div id="vecchie-recensioni" style="max-height: 200px; overflow-y: auto;" class="mb-4"></div>
+            <div class="field"><label class="label has-text-white">Voto (1-5)</label><input id="voto" class="input" type="number" min="1" max="5" value="5"></div>
+            <div class="field"><label class="label has-text-white">Commento</label><textarea id="commento" class="textarea"></textarea></div>
+            <button class="button is-warning is-fullwidth" onclick="inviaRecensione()">Invia Recensione</button>
+        </div></div>
+    </div>
 
     <script>
-        const griglia = document.getElementById('griglia-opere');
+        const RAWG_KEY = 'ae4f373c956c46cca14e32d20aa0628e';
+        const utente = JSON.parse(localStorage.getItem('utente'));
+        if (!utente) window.location.href = 'login.html';
 
-        function caricaOpere() {
-    fetch('http://localhost:3000/opere')
-        .then(res => res.json())
-        .then(data => {
-            griglia.innerHTML = '';
-            data.forEach(o => {
-                const stelleHtml = '<i class="fas fa-star star-yellow"></i>'.repeat(o.stelle || 0);
-                const tagClass = o.tipo === 'LIBRO' ? 'is-libro' : 'is-gioco';
-                
-               
-                const coverUrl = o.copertina_url || 'https://via.placeholder.com/300x450/2c2c2c/888888?text=Nessuna+Cover';
+        let operaSelezionata = null;
+        let searchTimer;
 
-                griglia.innerHTML += `
-                    <div class="column is-12-mobile is-4-tablet is-3-desktop">
-                        <div class="card">
-                            <div class="card-image">
-                                <figure class="image is-2by3">
-                                    <img src="${coverUrl}" alt="Cover" style="object-fit: cover; border-radius: 12px 12px 0 0;">
-                                </figure>
-                                <button class="delete is-medium" 
-                                        style="position: absolute; top: 10px; right: 10px; background-color: rgba(255,0,0,0.6);" 
-                                        onclick="eliminaOpera(${o.id_opera})"></button>
-                            </div>
-                            <div class="card-content p-4">
-                                <span class="tag ${tagClass} is-pulled-right">${o.tipo}</span>
-                                <p class="title is-5 mb-2">${o.titolo}</p>
-                                <div class="mb-3">${stelleHtml}</div>
-                                <p class="has-text-grey is-size-7 is-italic">${o.descrizione || ''}</p>
-                            </div>
-                        </div>
-                    </div>
-                `;
-            });
-        });
-}
-
-
-function eliminaOpera(id) {
-    if(confirm("Vuoi davvero eliminare questa opera dalla tua collezione?")) {
-        fetch(`http://localhost:3000/opere/${id}`, { method: 'DELETE' })
-            .then(() => caricaOpere());
-    }
-}
-
-        function apriModal() { document.getElementById('modal-aggiungi').classList.add('is-active'); }
-        function chiudiModal() { document.getElementById('modal-aggiungi').classList.remove('is-active'); }
-
-        function salvaNuova() {
-            const nuovaOpera = {
-                titolo: document.getElementById('in-titolo').value,
-                tipo: document.getElementById('in-tipo').value,
-                stelle: document.getElementById('in-stelle').value,
-                descrizione: document.getElementById('in-desc').value
-            };
-
-            fetch('http://localhost:3000/opere', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(nuovaOpera)
-            })
-            .then(() => {
-                chiudiModal();
-                caricaOpere(); // Ricarica la lista aggiornata
-                // Pulisce i campi
-                document.getElementById('in-titolo').value = '';
-                document.getElementById('in-desc').value = '';
-            });
+        function notify(msg) {
+            const container = document.getElementById('notification-container');
+            const toast = document.createElement('div');
+            toast.className = 'custom-toast';
+            toast.innerText = msg;
+            container.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
         }
 
-        caricaOpere();
+        // DEBOUNCE: Aspetta che l'utente smetta di scrivere per 500ms
+        function debounceSearch() {
+            clearTimeout(searchTimer);
+            searchTimer = setTimeout(eseguiRicercaInterattiva, 500);
+        }
+
+        async function eseguiRicercaInterattiva() {
+            const query = document.getElementById('globalSearch').value;
+            const tipo = document.querySelector('input[name="searchType"]:checked').value;
+            
+            if (query.length < 3) {
+                chiudiRicerca();
+                return;
+            }
+
+            if (tipo === 'GIOCO') {
+                const res = await fetch(`https://api.rawg.io/api/games?key=${RAWG_KEY}&search=${query}&page_size=6`);
+                const data = await res.json();
+                mostraRisultati(data.results.map(g => ({ t: g.name, img: g.background_image || '', tipo: 'GIOCO' })));
+            } else {
+                const res = await fetch(`https://www.googleapis.com/books/v1/volumes?q=${query}&maxResults=6`);
+                const data = await res.json();
+                mostraRisultati(data.items ? data.items.map(b => ({ t: b.volumeInfo.title, img: b.volumeInfo.imageLinks?.thumbnail || '', tipo: 'LIBRO' })) : []);
+            }
+        }
+
+        function mostraRisultati(lista) {
+            const grid = document.getElementById('resultsGrid');
+            grid.innerHTML = '';
+            if (lista.length === 0) {
+                grid.innerHTML = '<p class="column is-12 has-text-grey">Nessun risultato trovato.</p>';
+            } else {
+                document.getElementById('searchSection').style.display = 'block';
+                lista.forEach(item => {
+                    grid.innerHTML += `
+                        <div class="column is-2">
+                            <div class="card p-2 has-text-centered">
+                                <img src="${item.img}" style="height:80px; object-fit:cover; border-radius:4px">
+                                <p class="is-size-7 mt-1 has-text-weight-bold" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${item.t}</p>
+                                <button class="button is-xsmall is-warning is-fullwidth mt-1" onclick="importa('${item.t.replace(/'/g, "\\'")}', '${item.img}', '${item.tipo}')">Aggiungi</button>
+                            </div>
+                        </div>`;
+                });
+            }
+        }
+
+        async function importa(titolo, img, tipo) {
+            await fetch('http://localhost:3000/opere/importa', { 
+                method: 'POST', 
+                headers: {'Content-Type': 'application/json'}, 
+                body: JSON.stringify({ titolo, tipo, copertina_url: img }) 
+            });
+            notify(titolo + " aggiunto alla collezione!");
+            document.getElementById('globalSearch').value = '';
+            chiudiRicerca(); 
+            caricaLibreria();
+        }
+
+        async function caricaFeed() {
+            const res = await fetch('http://localhost:3000/recensioni/recente');
+            const data = await res.json();
+            document.getElementById('feed-recenti').innerHTML = data.map(p => `<div class="column is-4"><div class="feed-card"><p class="is-size-7"><strong>@${p.username}</strong> su ${p.titolo}</p><p class="star-rating">${'★'.repeat(p.voto)}</p><p class="is-size-6 mt-1">"${p.testo.substring(0,40)}..."</p></div></div>`).join('');
+        }
+
+        async function caricaLibreria() {
+            const res = await fetch('http://localhost:3000/opere');
+            const opere = await res.json();
+            document.getElementById('myLibrary').innerHTML = opere.map(o => `<div class="column is-2" onclick="apriRecensioni(${o.id_opera}, '${o.titolo.replace(/'/g, "\\'")}')"><div class="card"><div class="card-image"><figure class="image is-2by3"><img src="${o.copertina_url}" style="object-fit:cover"></figure></div><div class="card-content p-2"><p class="is-size-7 has-text-centered has-text-white">${o.titolo}</p></div></div></div>`).join('');
+        }
+
+        async function apriRecensioni(id, titolo) {
+            operaSelezionata = id; document.getElementById('modal-titolo').innerText = titolo;
+            document.getElementById('modal-review').classList.add('is-active');
+            const res = await fetch(`http://localhost:3000/opere/${id}/recensioni`);
+            const recs = await res.json();
+            document.getElementById('vecchie-recensioni').innerHTML = recs.map(r => `<div class="p-2 mb-2" style="background:#222; border-radius:5px"><small>@${r.username}</small> ${'★'.repeat(r.voto)}<br>${r.testo}</div>`).join('');
+        }
+
+        async function inviaRecensione() {
+            await fetch('http://localhost:3000/recensioni', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ id_utente: utente.id, id_opera: operaSelezionata, voto: document.getElementById('voto').value, testo: document.getElementById('commento').value }) });
+            chiudiModal(); caricaFeed(); 
+            notify("Grazie per la tua opinione!");
+        }
+
+        function chiudiRicerca() { document.getElementById('searchSection').style.display = 'none'; }
+        function chiudiModal() { document.getElementById('modal-review').classList.remove('is-active'); }
+        function logout() { localStorage.removeItem('utente'); window.location.href = 'login.html'; }
+        caricaLibreria(); caricaFeed();
     </script>
 </body>
 </html>

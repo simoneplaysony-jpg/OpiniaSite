@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <title>Opinia | Profilo</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bulma@0.9.4/css/bulma.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root { --accent: #ff9800; --bg: #0b0b0b; }
+        
+        html, body {
+            height: 100%;
+            margin: 0;
+            background-color: var(--bg) !important;
+        }
+        
+        body { 
+            color: white; 
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh; 
+            padding-top: 5rem; 
+        }
+
+        .stats-box { background: #161616; border-radius: 15px; padding: 1.5rem; text-align: center; border: 1px solid #333; }
+        .my-review-card { background: #161616; border-radius: 12px; padding: 1rem; margin-bottom: 1rem; border: 1px solid #222; display: flex; align-items: center; }
+        .review-img { width: 50px; height: 70px; object-fit: cover; border-radius: 4px; margin-right: 1rem; }
+        .star-rating { color: var(--accent); }
+        
+        /* NOTIFICHE */
+        #notification-container { position: fixed; bottom: 20px; right: 20px; z-index: 9999; }
+        .custom-toast { background: #333; color: white; padding: 15px 25px; border-radius: 8px; border-left: 5px solid var(--accent); margin-top: 10px; animation: slideIn 0.3s ease-out; }
+        @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+
+        /* MODAL DI CONFERMA */
+        .confirm-box { background: #1a1a1a; border: 1px solid #444; border-radius: 15px; padding: 2rem; max-width: 400px; text-align: center; }
+    </style>
+</head>
+<body>
+    <div id="notification-container"></div>
+
+    <div id="modal-confirm" class="modal">
+        <div class="modal-background" onclick="chiudiConferma()"></div>
+        <div class="modal-content is-flex is-justify-content-center">
+            <div class="confirm-box">
+                <h3 class="title is-5 has-text-white mb-5">Vuoi davvero eliminare questa recensione?</h3>
+                <div class="buttons is-centered">
+                    <button id="btn-conferma-del" class="button is-danger">Sì, elimina</button>
+                    <button class="button is-light" onclick="chiudiConferma()">Annulla</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <nav class="navbar is-fixed-top has-background-black">
+        <div class="container"><a class="navbar-item has-text-white" href="index.html"><i class="fas fa-arrow-left mr-2"></i> Home</a></div>
+    </nav>
+
+    <div class="container px-4">
+        <div class="has-text-centered mb-6">
+            <div style="width:80px; height:80px; background:var(--accent); border-radius:50%; margin:0 auto 10px; display:flex; align-items:center; justify-content:center; color:black; font-size:2rem; font-weight:bold;" id="avatar">?</div>
+            <h1 id="user-display" class="title is-3 has-text-white">...</h1>
+            <div class="stats-box" style="display:inline-block; min-width:200px;">
+                <p id="stat-count" class="title is-2 has-text-warning">0</p>
+                <p class="is-size-7">Recensioni</p>
+            </div>
+        </div>
+
+        <h2 class="title is-4" style="border-left:4px solid var(--accent); padding-left:10px;">Le mie recensioni</h2>
+        <div id="lista-mie-recensioni"><p class="has-text-grey">Caricamento...</p></div>
+    </div>
+
+    <script>
+        const utente = JSON.parse(localStorage.getItem('utente'));
+        if (!utente) window.location.href = 'login.html';
+        document.getElementById('user-display').innerText = utente.username;
+        document.getElementById('avatar').innerText = utente.username[0].toUpperCase();
+
+        let idDaEliminare = null;
+
+        function notify(msg) {
+            const container = document.getElementById('notification-container');
+            const toast = document.createElement('div');
+            toast.className = 'custom-toast';
+            toast.innerText = msg;
+            container.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+
+        async function init() {
+            try {
+                const resStats = await fetch(`http://localhost:3000/utenti/${utente.id}/stats`);
+                const dStats = await resStats.json();
+                document.getElementById('stat-count').innerText = dStats.totale;
+
+                const resRec = await fetch(`http://localhost:3000/utenti/${utente.id}/recensioni`);
+                const recs = await resRec.json();
+                const container = document.getElementById('lista-mie-recensioni');
+                
+                if(recs.length === 0) { 
+                    container.innerHTML = '<p class="has-text-grey-light">Nessuna recensione pubblicata.</p>'; 
+                    return; 
+                }
+
+                container.innerHTML = recs.map(r => {
+                    const txt = r.testo.replace(/'/g, "\\'").replace(/"/g, '&quot;');
+                    return `
+                    <div class="my-review-card">
+                        <img src="${r.copertina_url}" class="review-img">
+                        <div style="flex-grow: 1;">
+                            <p class="has-text-weight-bold">${r.titolo}</p>
+                            <div id="view-${r.id_recensione}">
+                                <p class="star-rating">${'★'.repeat(r.voto)}</p>
+                                <p class="is-size-7">"${r.testo}"</p>
+                                <div class="mt-2">
+                                    <button class="button is-xsmall is-warning is-outlined" onclick="editMode(${r.id_recensione}, ${r.voto}, '${txt}')">Modifica</button>
+                                    <button class="button is-xsmall is-danger is-outlined" onclick="chiediConferma(${r.id_recensione})">Elimina</button>
+                                </div>
+                            </div>
+                            <div id="edit-${r.id_recensione}" style="display:none;">
+                                <input id="v-${r.id_recensione}" type="number" class="input is-small mb-1" style="width:60px" min="1" max="5">
+                                <textarea id="t-${r.id_recensione}" class="textarea is-small mb-1"></textarea>
+                                <button class="button is-xsmall is-success" onclick="save(${r.id_recensione})">Salva</button>
+                                <button class="button is-xsmall is-light" onclick="init()">Annulla</button>
+                            </div>
+                        </div>
+                    </div>`;
+                }).join('');
+            } catch (e) { console.error(e); }
+        }
+
+        function chiediConferma(id) {
+            idDaEliminare = id;
+            document.getElementById('modal-confirm').classList.add('is-active');
+            document.getElementById('btn-conferma-del').onclick = eseguiEliminazione;
+        }
+
+        function chiudiConferma() {
+            document.getElementById('modal-confirm').classList.remove('is-active');
+            idDaEliminare = null;
+        }
+
+        async function eseguiEliminazione() {
+            if(idDaEliminare) {
+                await fetch(`http://localhost:3000/recensioni/${idDaEliminare}`, {method:'DELETE'}); 
+                notify("Recensione eliminata.");
+                chiudiConferma();
+                init();
+            }
+        }
+
+        function editMode(id, v, t) {
+            document.getElementById(`view-${id}`).style.display = 'none';
+            document.getElementById(`edit-${id}`).style.display = 'block';
+            document.getElementById(`v-${id}`).value = v;
+            document.getElementById(`t-${id}`).value = t;
+        }
+
+        async function save(id) {
+            await fetch(`http://localhost:3000/recensioni/${id}`, {
+                method: 'PUT', headers: {'Content-Type':'application/json'},
+                body: JSON.stringify({ voto: document.getElementById(`v-${id}`).value, testo: document.getElementById(`t-${id}`).value })
+            });
+            notify("Modifica salvata!");
+            init();
+        }
+        init();
+    </script>
+</body>
+</html>
