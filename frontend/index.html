@@ -166,12 +166,12 @@ function accettaCookie() {
         }
 
         async function importa(t, img, tipo) {
-            await fetch('http://localhost:3000/opere/importa', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ titolo:t, tipo, copertina_url:img }) });
+            await fetch('https://opinia-backend.onrender.com/opere/importa', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ titolo:t, tipo, copertina_url:img }) });
             notify(t + " aggiunto!"); caricaLibreria();
         }
 
         async function caricaLibreria() {
-            const res = await fetch('http://localhost:3000/opere');
+            const res = await fetch('https://opinia-backend.onrender.com/opere');
             const data = await res.json();
             document.getElementById('myLibrary').innerHTML = data.map(o => `<div class="column is-2" onclick="apriRec(${o.id_opera}, '${o.titolo}')"><div class="card"><img src="${o.copertina_url}" style="height:180px; width:100%; object-fit:cover; border-radius:12px 12px 0 0"><p class="p-2 is-size-7 has-text-white has-text-centered">${o.titolo}</p></div></div>`).join('');
         }
@@ -179,18 +179,18 @@ function accettaCookie() {
         async function apriRec(id, t) {
             selectedId = id; document.getElementById('modal-titolo').innerText = t;
             document.getElementById('modal-review').classList.add('is-active');
-            const res = await fetch(`http://localhost:3000/opere/${id}/recensioni`);
+            const res = await fetch(`https://opinia-backend.onrender.com/opere/${id}/recensioni`);
             const data = await res.json();
             document.getElementById('vecchie-recensioni').innerHTML = data.map(r => `<div class="p-2 mb-1 has-background-grey-darker" style="border-radius:5px"><small>@${r.username} ★${r.voto}</small><br>${r.testo}</div>`).join('');
         }
 
         async function inviaRecensione() {
-            await fetch('http://localhost:3000/recensioni', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ id_utente: utente.id, id_opera: selectedId, voto: document.getElementById('voto').value, testo: document.getElementById('commento').value }) });
+            await fetch('https://opinia-backend.onrender.com/recensioni', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ id_utente: utente.id, id_opera: selectedId, voto: document.getElementById('voto').value, testo: document.getElementById('commento').value }) });
             chiudiModal(); notify("Recensione pubblicata!"); caricaFeed();
         }
 
         async function caricaFeed() {
-            const res = await fetch('http://localhost:3000/recensioni/recente');
+            const res = await fetch('https://opinia-backend.onrender.com/recensioni/recente');
             const data = await res.json();
             document.getElementById('feed-recenti').innerHTML = data.map(p => `<div class="column is-4"><div class="box has-background-grey-dark p-2"><p class="is-size-7"><strong>@${p.username}</strong> su ${p.titolo}</p><p class="has-text-warning">${'★'.repeat(p.voto)}</p></div></div>`).join('');
         }

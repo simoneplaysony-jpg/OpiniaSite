@@ -37,7 +37,7 @@ body {
             const password = document.getElementById('password').value;
             const errorMsg = document.getElementById('error-msg');
 
-            const res = await fetch('http://localhost:3000/auth/login', {
+            const res = await fetch('https://opinia-backend.onrender.com/auth/login', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ email, password })

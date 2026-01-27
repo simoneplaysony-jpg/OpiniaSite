@@ -62,11 +62,11 @@
         let idDel = null;
 
         async function init() {
-            const rS = await fetch(`http://localhost:3000/utenti/${utente.id}/stats`);
+            const rS = await fetch(`https://opinia-backend.onrender.com/utenti/${utente.id}/stats`);
             const dS = await rS.json();
             document.getElementById('stat-count').innerText = dS.totale;
 
-            const rR = await fetch(`http://localhost:3000/utenti/${utente.id}/recensioni`);
+            const rR = await fetch(`https://opinia-backend.onrender.com/utenti/${utente.id}/recensioni`);
             const recs = await rR.json();
             document.getElementById('lista-mie-recensioni').innerHTML = recs.map(r => `
                 <div class="my-review-card">
@@ -100,10 +100,10 @@
 
         function chiediConf(id) { idDel = id; document.getElementById('modal-confirm').classList.add('is-active'); document.getElementById('btn-conferma-del').onclick = eseguiDel; }
         function chiudiConferma() { document.getElementById('modal-confirm').classList.remove('is-active'); }
-        async function eseguiDel() { await fetch(`http://localhost:3000/recensioni/${idDel}`, {method:'DELETE'}); chiudiConferma(); init(); }
+        async function eseguiDel() { await fetch(`https://opinia-backend.onrender.com/recensioni/${idDel}`, {method:'DELETE'}); chiudiConferma(); init(); }
 
         async function save(id) {
-            await fetch(`http://localhost:3000/recensioni/${id}`, {
+            await fetch(`https://opinia-backend.onrender.com/recensioni/${id}`, {
                 method: 'PUT', headers: {'Content-Type':'application/json'},
                 body: JSON.stringify({ voto: document.getElementById(`voto-${id}`).value, testo: document.getElementById(`testo-${id}`).value })
             });
