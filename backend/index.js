@@ -10,7 +10,7 @@ app.use(express.json());
 const pool = new Pool({
     connectionString: "postgresql://postgres:[YOUR-PASSWORD]@db.jiuppnlaowmuanvolwgv.supabase.co:5432/postgres",
     ssl: { rejectUnauthorized: false }
-});
+});https://github.com/
 
 app.post('/auth/register', async (req, res) => {
     try {
