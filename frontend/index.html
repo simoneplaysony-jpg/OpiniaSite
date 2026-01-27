@@ -8,39 +8,45 @@
     <style>
         :root { --accent: #ff9800; --bg: #0b0b0b; --card-bg: #161616; }
         
-        /* CORREZIONE BARRA BIANCA */
-        html, body {
-            height: 100%;
-            margin: 0;
-            background-color: var(--bg) !important;
+      
+        html, body { 
+            height: 100%; 
+            margin: 0; 
+            background-color: var(--bg) !important; 
         }
-        
         body { 
-            color: #e0e0e0; 
-            display: flex;
-            flex-direction: column;
+            color: #eee; 
+            display: flex; 
+            flex-direction: column; 
             min-height: 100vh; 
-            padding-top: 4rem;
+            padding-top: 4rem; 
         }
 
         .navbar { background: rgba(11,11,11,0.95) !important; border-bottom: 1px solid #222; }
-        .card { background: var(--card-bg); border-radius: 12px; border: 1px solid #222; cursor: pointer; transition: 0.3s; height: 100%; }
+        .card { background: var(--card-bg); border-radius: 12px; border: 1px solid #222; transition: 0.3s; height: 100%; cursor: pointer; }
         .card:hover { border-color: var(--accent); transform: translateY(-5px); }
-        .feed-card { background: #1a1a1a; border-radius: 12px; border: 1px solid #333; padding: 1rem; }
-        .star-rating { color: var(--accent); }
         
-        /* RICERCA INTERATTIVA */
-        .search-results { background: #161616; padding: 1.5rem; border-radius: 15px; display: none; margin-bottom: 2rem; border: 1px solid #333; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
-        .input.is-interactive { border-radius: 20px; border: 2px solid #333; transition: 0.3s; }
-        .input.is-interactive:focus { border-color: var(--accent); box-shadow: none; }
-
+        .search-results { background: #161616; padding: 1.5rem; border-radius: 15px; display: none; margin-bottom: 2rem; border: 1px solid #333; }
+        .tmdb-logo { width: 80px; vertical-align: middle; margin-left: 10px; }
+        
         #notification-container { position: fixed; bottom: 20px; right: 20px; z-index: 9999; }
-        .custom-toast { background: #333; color: white; padding: 15px 25px; border-radius: 8px; border-left: 5px solid var(--accent); margin-top: 10px; animation: slideIn 0.3s ease-out; }
-        @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+        .custom-toast { background: #333; color: white; padding: 12px 20px; border-radius: 8px; border-left: 5px solid var(--accent); margin-top: 10px; animation: slideIn 0.3s ease; }
+        @keyframes slideIn { from { transform: translateX(100%); } to { transform: translateX(0); } }
+        
+        #cookie-banner { position: fixed; bottom: 0; width: 100%; z-index: 10000; border-top: 2px solid var(--accent); display: none; }
+        footer { margin-top: auto; }
     </style>
 </head>
 <body>
-    <div id="notification-container"></div>
+    <div id="cookie-banner" class="notification is-dark m-0" style="position: fixed; bottom: 0; width: 100%; z-index: 10000; border-top: 2px solid #ff9800; display: none;">
+    <div class="container is-flex is-justify-content-space-between is-align-items-center">
+        <p class="is-size-7">
+            Utilizziamo cookie tecnici per farti restare collegato. 
+            Proseguendo accetti la nostra gestione dei dati.
+        </p>
+        <button class="button is-warning is-small" onclick="accettaCookie()">Accetto</button>
+    </div>
+</div>
 
     <nav class="navbar is-fixed-top">
         <div class="container">
@@ -53,33 +59,21 @@
     </nav>
 
     <div class="container px-4 mt-6">
-        <h2 class="title is-4 has-text-white" style="border-left: 4px solid var(--accent); padding-left: 10px;">Attività Community</h2>
+        <h2 class="title is-4 has-text-white">Attività Community</h2>
         <div id="feed-recenti" class="columns is-multiline mb-6"></div>
-
-        <hr style="background: #222">
 
         <div class="columns is-centered mb-5">
             <div class="column is-8">
-                <div class="field">
-                    <div class="control has-icons-left">
-                        <input id="globalSearch" class="input is-interactive is-dark" type="text" 
-                               placeholder="Cerca un libro o un gioco mentre scrivi..." 
-                               oninput="debounceSearch()">
-                        <span class="icon is-small is-left"><i class="fas fa-search"></i></span>
-                    </div>
-                    <div class="is-flex is-justify-content-center mt-2">
-                        <label class="checkbox mr-3"><input type="radio" name="searchType" value="GIOCO" checked onchange="debounceSearch()"> Giochi</label>
-                        <label class="checkbox"><input type="radio" name="searchType" value="LIBRO" onchange="debounceSearch()"> Libri</label>
-                    </div>
+                <input id="globalSearch" class="input is-dark" style="border-radius:20px;" placeholder="Cerca film, giochi o libri..." oninput="debounceSearch()">
+                <div class="is-flex is-justify-content-center mt-3">
+                    <label class="radio has-text-white mr-4"><input type="radio" name="sType" value="GIOCO" checked onchange="debounceSearch()"> Giochi</label>
+                    <label class="radio has-text-white mr-4"><input type="radio" name="sType" value="LIBRO" onchange="debounceSearch()"> Libri</label>
+                    <label class="radio has-text-white"><input type="radio" name="sType" value="FILM" onchange="debounceSearch()"> Film/Serie</label>
                 </div>
             </div>
         </div>
 
         <div id="searchSection" class="search-results">
-            <div class="is-flex is-justify-content-space-between mb-4">
-                <h3 class="title is-5 has-text-white">Consigliati per te</h3>
-                <button class="delete" onclick="chiudiRicerca()"></button>
-            </div>
             <div id="resultsGrid" class="columns is-multiline"></div>
         </div>
 
@@ -91,112 +85,114 @@
         <div class="modal-background" onclick="chiudiModal()"></div>
         <div class="modal-content"><div class="box has-background-dark has-text-white">
             <h2 id="modal-titolo" class="title is-4 has-text-warning"></h2>
-            <div id="vecchie-recensioni" style="max-height: 200px; overflow-y: auto;" class="mb-4"></div>
-            <div class="field"><label class="label has-text-white">Voto (1-5)</label><input id="voto" class="input" type="number" min="1" max="5" value="5"></div>
-            <div class="field"><label class="label has-text-white">Commento</label><textarea id="commento" class="textarea"></textarea></div>
-            <button class="button is-warning is-fullwidth" onclick="inviaRecensione()">Invia Recensione</button>
+            <div id="vecchie-recensioni" class="mb-4"></div>
+            <input id="voto" class="input mb-2" type="number" min="1" max="5" value="5">
+            <textarea id="commento" class="textarea mb-2" placeholder="Scrivi una recensione..."></textarea>
+            <button class="button is-warning is-fullwidth" onclick="inviaRecensione()">Pubblica</button>
         </div></div>
     </div>
 
+   
+
+
+    <footer class="footer has-background-black has-text-grey-light mt-6" style="border-top: 1px solid #222;">
+    <div class="container content has-text-centered">
+        <div class="mb-3">
+            <span class="is-size-7">Dati e immagini forniti da:</span>
+            <img src="tmdb_logo.svg" alt="TMDB Logo" style="width: 70px; vertical-align: middle; margin-left: 10px;">
+        </div>
+        
+        <p class="is-size-7 mb-1">
+            Dati dei videogiochi forniti da <a href="https://rawg.io/" target="_blank" class="has-text-grey">RAWG.io</a>.
+        </p>
+        <p class="is-size-7 mb-3">
+            Informazioni sui libri fornite da <a href="https://books.google.it/" target="_blank" class="has-text-grey">Google Books</a>.
+        </p>
+        
+        <p class="is-size-7" style="opacity: 0.7;">
+            This product uses the TMDB API but is not endorsed or certified by TMDB.
+        </p>
+    </div>
+</footer>
+
+
+
     <script>
         const RAWG_KEY = 'ae4f373c956c46cca14e32d20aa0628e';
+        const TMDB_KEY = '2961a456fd35a9ce508d19628ecc6267';
         const utente = JSON.parse(localStorage.getItem('utente'));
         if (!utente) window.location.href = 'login.html';
 
-        let operaSelezionata = null;
-        let searchTimer;
+        let timer;
+        let selectedId = null;
 
-        function notify(msg) {
-            const container = document.getElementById('notification-container');
-            const toast = document.createElement('div');
-            toast.className = 'custom-toast';
-            toast.innerText = msg;
-            container.appendChild(toast);
-            setTimeout(() => toast.remove(), 3000);
+
+if(!localStorage.getItem('cookie-ok')) {
+    document.getElementById('cookie-banner').style.display = 'block';
+}
+
+function accettaCookie() {
+    localStorage.setItem('cookie-ok', 'true');
+    document.getElementById('cookie-banner').style.display = 'none';
+}
+
+        function notify(m) {
+            const t = document.createElement('div'); t.className = 'custom-toast'; t.innerText = m;
+            document.getElementById('notification-container').appendChild(t); setTimeout(() => t.remove(), 2500);
         }
 
-        // DEBOUNCE: Aspetta che l'utente smetta di scrivere per 500ms
-        function debounceSearch() {
-            clearTimeout(searchTimer);
-            searchTimer = setTimeout(eseguiRicercaInterattiva, 500);
-        }
+        function debounceSearch() { clearTimeout(timer); timer = setTimeout(search, 500); }
 
-        async function eseguiRicercaInterattiva() {
-            const query = document.getElementById('globalSearch').value;
-            const tipo = document.querySelector('input[name="searchType"]:checked').value;
+        async function search() {
+            const q = document.getElementById('globalSearch').value;
+            const t = document.querySelector('input[name="sType"]:checked').value;
+            if(q.length < 3) { document.getElementById('searchSection').style.display = 'none'; return; }
+
+            let url = '';
+            if(t==='GIOCO') url = `https://api.rawg.io/api/games?key=${RAWG_KEY}&search=${q}&page_size=6`;
+            else if(t==='LIBRO') url = `https://www.googleapis.com/books/v1/volumes?q=${q}&maxResults=6`;
+            else url = `https://api.themoviedb.org/3/search/multi?api_key=${TMDB_KEY}&query=${q}&language=it-IT`;
+
+            const res = await fetch(url);
+            const data = await res.json();
+            const list = data.results ? data.results : (data.items || []);
             
-            if (query.length < 3) {
-                chiudiRicerca();
-                return;
-            }
-
-            if (tipo === 'GIOCO') {
-                const res = await fetch(`https://api.rawg.io/api/games?key=${RAWG_KEY}&search=${query}&page_size=6`);
-                const data = await res.json();
-                mostraRisultati(data.results.map(g => ({ t: g.name, img: g.background_image || '', tipo: 'GIOCO' })));
-            } else {
-                const res = await fetch(`https://www.googleapis.com/books/v1/volumes?q=${query}&maxResults=6`);
-                const data = await res.json();
-                mostraRisultati(data.items ? data.items.map(b => ({ t: b.volumeInfo.title, img: b.volumeInfo.imageLinks?.thumbnail || '', tipo: 'LIBRO' })) : []);
-            }
+            document.getElementById('searchSection').style.display = 'block';
+            document.getElementById('resultsGrid').innerHTML = list.map(i => {
+                const title = i.name || i.title || i.volumeInfo?.title;
+                const img = i.background_image || (i.poster_path ? `https://image.tmdb.org/t/p/w500${i.poster_path}` : i.volumeInfo?.imageLinks?.thumbnail);
+                return `<div class="column is-2"><div class="card p-2 has-text-centered"><img src="${img}" style="height:100px; object-fit:cover"><p class="is-size-7 mt-1 has-text-white">${title?.substring(0,15)}</p><button class="button is-xsmall is-warning is-fullwidth" onclick="importa('${title.replace(/'/g,"")}', '${img}', '${t}')">+</button></div></div>`;
+            }).join('');
         }
 
-        function mostraRisultati(lista) {
-            const grid = document.getElementById('resultsGrid');
-            grid.innerHTML = '';
-            if (lista.length === 0) {
-                grid.innerHTML = '<p class="column is-12 has-text-grey">Nessun risultato trovato.</p>';
-            } else {
-                document.getElementById('searchSection').style.display = 'block';
-                lista.forEach(item => {
-                    grid.innerHTML += `
-                        <div class="column is-2">
-                            <div class="card p-2 has-text-centered">
-                                <img src="${item.img}" style="height:80px; object-fit:cover; border-radius:4px">
-                                <p class="is-size-7 mt-1 has-text-weight-bold" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${item.t}</p>
-                                <button class="button is-xsmall is-warning is-fullwidth mt-1" onclick="importa('${item.t.replace(/'/g, "\\'")}', '${item.img}', '${item.tipo}')">Aggiungi</button>
-                            </div>
-                        </div>`;
-                });
-            }
+        async function importa(t, img, tipo) {
+            await fetch('http://localhost:3000/opere/importa', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ titolo:t, tipo, copertina_url:img }) });
+            notify(t + " aggiunto!"); caricaLibreria();
         }
 
-        async function importa(titolo, img, tipo) {
-            await fetch('http://localhost:3000/opere/importa', { 
-                method: 'POST', 
-                headers: {'Content-Type': 'application/json'}, 
-                body: JSON.stringify({ titolo, tipo, copertina_url: img }) 
-            });
-            notify(titolo + " aggiunto alla collezione!");
-            document.getElementById('globalSearch').value = '';
-            chiudiRicerca(); 
-            caricaLibreria();
+        async function caricaLibreria() {
+            const res = await fetch('http://localhost:3000/opere');
+            const data = await res.json();
+            document.getElementById('myLibrary').innerHTML = data.map(o => `<div class="column is-2" onclick="apriRec(${o.id_opera}, '${o.titolo}')"><div class="card"><img src="${o.copertina_url}" style="height:180px; width:100%; object-fit:cover; border-radius:12px 12px 0 0"><p class="p-2 is-size-7 has-text-white has-text-centered">${o.titolo}</p></div></div>`).join('');
+        }
+
+        async function apriRec(id, t) {
+            selectedId = id; document.getElementById('modal-titolo').innerText = t;
+            document.getElementById('modal-review').classList.add('is-active');
+            const res = await fetch(`http://localhost:3000/opere/${id}/recensioni`);
+            const data = await res.json();
+            document.getElementById('vecchie-recensioni').innerHTML = data.map(r => `<div class="p-2 mb-1 has-background-grey-darker" style="border-radius:5px"><small>@${r.username} ★${r.voto}</small><br>${r.testo}</div>`).join('');
+        }
+
+        async function inviaRecensione() {
+            await fetch('http://localhost:3000/recensioni', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ id_utente: utente.id, id_opera: selectedId, voto: document.getElementById('voto').value, testo: document.getElementById('commento').value }) });
+            chiudiModal(); notify("Recensione pubblicata!"); caricaFeed();
         }
 
         async function caricaFeed() {
             const res = await fetch('http://localhost:3000/recensioni/recente');
             const data = await res.json();
-            document.getElementById('feed-recenti').innerHTML = data.map(p => `<div class="column is-4"><div class="feed-card"><p class="is-size-7"><strong>@${p.username}</strong> su ${p.titolo}</p><p class="star-rating">${'★'.repeat(p.voto)}</p><p class="is-size-6 mt-1">"${p.testo.substring(0,40)}..."</p></div></div>`).join('');
-        }
-
-        async function caricaLibreria() {
-            const res = await fetch('http://localhost:3000/opere');
-            const opere = await res.json();
-            document.getElementById('myLibrary').innerHTML = opere.map(o => `<div class="column is-2" onclick="apriRecensioni(${o.id_opera}, '${o.titolo.replace(/'/g, "\\'")}')"><div class="card"><div class="card-image"><figure class="image is-2by3"><img src="${o.copertina_url}" style="object-fit:cover"></figure></div><div class="card-content p-2"><p class="is-size-7 has-text-centered has-text-white">${o.titolo}</p></div></div></div>`).join('');
-        }
-
-        async function apriRecensioni(id, titolo) {
-            operaSelezionata = id; document.getElementById('modal-titolo').innerText = titolo;
-            document.getElementById('modal-review').classList.add('is-active');
-            const res = await fetch(`http://localhost:3000/opere/${id}/recensioni`);
-            const recs = await res.json();
-            document.getElementById('vecchie-recensioni').innerHTML = recs.map(r => `<div class="p-2 mb-2" style="background:#222; border-radius:5px"><small>@${r.username}</small> ${'★'.repeat(r.voto)}<br>${r.testo}</div>`).join('');
-        }
-
-        async function inviaRecensione() {
-            await fetch('http://localhost:3000/recensioni', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ id_utente: utente.id, id_opera: operaSelezionata, voto: document.getElementById('voto').value, testo: document.getElementById('commento').value }) });
-            chiudiModal(); caricaFeed(); 
-            notify("Grazie per la tua opinione!");
+            document.getElementById('feed-recenti').innerHTML = data.map(p => `<div class="column is-4"><div class="box has-background-grey-dark p-2"><p class="is-size-7"><strong>@${p.username}</strong> su ${p.titolo}</p><p class="has-text-warning">${'★'.repeat(p.voto)}</p></div></div>`).join('');
         }
 
         function chiudiRicerca() { document.getElementById('searchSection').style.display = 'none'; }

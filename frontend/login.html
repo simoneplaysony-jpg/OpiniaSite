@@ -10,15 +10,15 @@
         .input { background: #222 !important; border: 1px solid #444 !important; color: rgb(0, 0, 0) !important; }
         #error-msg { color: #ff3860; font-size: 0.85rem; margin-top: 10px; display: none; }
         html, body {
-    height: 100%; /* Forza l'altezza al 100% del browser */
-    margin: 0;    /* Rimuove margini bianchi esterni */
-    background-color: #0b0b0b; /* Colore di sfondo uguale a quello del sito */
+    height: 100%; 
+    margin: 0;   
+    background-color: #0b0b0b; 
 }
 
 body {
     display: flex;
     flex-direction: column;
-    min-height: 100vh; /* Assicura che lo sfondo nero copra tutto lo schermo */
+    min-height: 100vh; 
 }
     </style>
 </head>
@@ -48,7 +48,7 @@ body {
                 localStorage.setItem('utente', JSON.stringify(data.user));
                 window.location.href = 'index.html';
             } else {
-                errorMsg.style.display = 'block'; // Mostra errore sul sito
+                errorMsg.style.display = 'block'; 
             }
         }
     </script>
