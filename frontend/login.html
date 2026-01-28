@@ -27,7 +27,14 @@ body {
         <h1 class="title is-4 has-text-white has-text-centered">Accedi</h1>
         <div class="field"><label class="label has-text-grey-light">Email</label><input class="input" type="email" id="email"></div>
         <div class="field"><label class="label has-text-grey-light">Password</label><input class="input" type="password" id="password"></div>
-        <button class="button is-warning is-fullwidth mt-4" onclick="eseguiLogin()">Entra</button>
+        <button class="button is-warning is-fullwidth mt-4" onclick="eseguiLogin()">Entra
+            <div class="has-text-centered mt-4">
+    <p class="has-text-grey-light">Non hai un account?</p>
+    <a href="registrazione.html" class="button is-warning is-light is-fullwidth mt-2">
+        Crea un nuovo account
+    </a>
+</div>
+        </button>
         <div id="error-msg">Email o password errati.</div>
     </div>
 
