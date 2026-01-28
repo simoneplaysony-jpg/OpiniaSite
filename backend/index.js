@@ -8,8 +8,8 @@ app.use(cors());
 app.use(express.json());
 
 const pool = new Pool({
-    // NOTA: L'host deve essere quello del pooler, NON quello del db diretto
-    connectionString: "postgresql://postgres:Rationret1512!!5@aws-0-eu-central-1.pooler.supabase.com:6543/postgres?pgbouncer=true",
+   
+    connectionString: "postgresql://postgres.jiuppnlaowmuanvolwgv:Rationret1512!!5@aws-1-eu-west-1.pooler.supabase.com:6543/postgres",
     ssl: { rejectUnauthorized: false }
 });
 app.post('/auth/register', async (req, res) => {
