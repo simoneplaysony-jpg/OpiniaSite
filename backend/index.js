@@ -8,8 +8,7 @@ app.use(cors());
 app.use(express.json());
 
 const pool = new Pool({
-    // Abbiamo cambiato la porta da 5432 a 6543 a mano
-    connectionString: "postgresql://postgres:Rationret1512!!5@db.jiuppnlaowmuanvolwgv.supabase.co:6543/postgres?pgbouncer=true",
+    connectionString: "postgresql://postgres:Rationret1512!!5@aws-0-eu-central-1.pooler.supabase.com:6543/postgres?pgbouncer=true",
     ssl: { rejectUnauthorized: false }
 });
 
