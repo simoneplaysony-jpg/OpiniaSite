@@ -8,9 +8,10 @@ app.use(cors());
 app.use(express.json());
 
 const pool = new Pool({
-    connectionString: "postgresql://postgres:[YOUR-PASSWORD]@db.jiuppnlaowmuanvolwgv.supabase.co:5432/postgres",
+   
+    connectionString: "postgresql://postgres:Rationret1512!!5@db.jiuppnlaowmuanvolwgv.supabase.co:5432/postgres",
     ssl: { rejectUnauthorized: false }
-});https://github.com/
+});
 
 app.post('/auth/register', async (req, res) => {
     try {
@@ -79,17 +80,23 @@ app.get('/recensioni/recente', async (req, res) => {
 });
 
 app.get('/utenti/:id/stats', async (req, res) => {
-    const result = await pool.query('SELECT COUNT(*) as totale FROM Recensione WHERE id_utente = $1', [req.params.id]);
-    res.json(result.rows[0]);
+    try {
+        const result = await pool.query('SELECT COUNT(*) as totale FROM Recensione WHERE id_utente = $1', [req.params.id]);
+        res.json(result.rows[0]);
+    } catch (err) { res.status(500).json({ error: err.message }); }
 });
 
 app.get('/utenti/:id/recensioni', async (req, res) => {
-    const result = await pool.query(`
-        SELECT r.id_recensione, r.testo, r.voto, r.data_recensione, o.titolo, o.copertina_url 
-        FROM Recensione r 
-        JOIN Opera o ON r.id_opera = o.id_opera 
-        WHERE r.id_utente = $1 ORDER BY r.data_recensione DESC`, [req.params.id]);
-    res.json(result.rows);
+    try {
+        const result = await pool.query(`
+            SELECT r.id_recensione, r.testo, r.voto, r.data_recensione, o.titolo, o.copertina_url 
+            FROM Recensione r 
+            JOIN Opera o ON r.id_opera = o.id_opera 
+            WHERE r.id_utente = $1 ORDER BY r.data_recensione DESC`, [req.params.id]);
+        res.json(result.rows);
+    } catch (err) { res.status(500).json({ error: err.message }); }
 });
 
-app.listen(3000, () => console.log('Server running on 3000'));
+
+const PORT = process.env.PORT || 3000;
+app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
