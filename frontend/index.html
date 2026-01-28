@@ -137,22 +137,36 @@
         document.getElementById('risultati').appendChild(div);
     }
 
-    async function apriRecensione(titolo, tipo, img) {
-        // Forza l'importazione e ASPETTA che finisca
-        await fetch(`${API_BASE}/opere/importa`, { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ titolo, tipo, copertina_url: img }) });
+   async function apriRecensione(titolo, tipo, img) {
+    try {
+        // 1. Mostra subito un feedback visivo
+        document.getElementById('modal-titolo').innerText = "Caricamento...";
+        document.getElementById('modal-recensione').classList.add('is-active');
+
+        // 2. Importa l'opera e ricevi l'oggetto creato dal server
+        const res = await fetch(`${API_BASE}/opere/importa`, { 
+            method: 'POST', 
+            headers: {'Content-Type': 'application/json'}, 
+            body: JSON.stringify({ titolo, tipo, copertina_url: img }) 
+        });
+
+        if (!res.ok) throw new Error("Errore importazione");
+
+        // 3. Il server DEVE restituirti l'opera con l'ID (assicurati che il backend lo faccia)
+        const operaSalvata = await res.json();
         
-        // Chiedi al server l'opera appena salvata
-        const res = await fetch(`${API_BASE}/opere`);
-        const opere = await res.json();
-        operaCorrente = opere.find(o => o.titolo === titolo);
-        
-        if(operaCorrente) {
-            document.getElementById('modal-titolo').innerText = titolo;
-            document.getElementById('modal-recensione').classList.add('is-active');
-        } else {
-            alert("Errore nel caricamento dell'opera dal database.");
-        }
+        // Se il backend restituisce l'opera dentro un oggetto (es. { data: ... }) usa operaSalvata.data
+        operaCorrente = operaSalvata; 
+
+        // 4. Aggiorna la modale con i dati pronti
+        document.getElementById('modal-titolo').innerText = titolo;
+
+    } catch (e) {
+        console.error(e);
+        alert("Errore nel preparare l'opera. Riprova tra un secondo.");
+        chiudiModale();
     }
+}
 
     async function inviaRecensione() {
         const voto = document.querySelector('input[name="voto"]:checked')?.value;
