@@ -61,15 +61,18 @@ app.post('/recensioni', async (req, res) => {
 });
 
 app.get('/recensioni/recente', async (req, res) => {
-    try {
-        const result = await pool.query(`
-            SELECT r.*, u.username, o.titolo FROM Recensione r 
-            JOIN Utente u ON r.id_utente = u.id_utente 
-            JOIN Opera o ON r.id_opera = o.id_opera 
-            ORDER BY r.data_recensione DESC LIMIT 6`);
-        res.json(result.rows);
-    } catch (err) { res.status(500).json({ error: err.message }); }
+    const result = await pool.query(`
+        SELECT r.id_recensione, r.data_recensione, u.username, o.titolo
+        FROM Recensione r
+        JOIN Utente u ON r.id_utente = u.id_utente
+        JOIN Opera o ON r.id_opera = o.id_opera
+        ORDER BY r.data_recensione DESC
+        LIMIT 6
+    `);
+    console.log(result.rows); // 👈 GUARDA QUESTO
+    res.json(result.rows);
 });
+
 
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
