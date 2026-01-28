@@ -113,6 +113,19 @@
         if(!localStorage.getItem('cookie-ok')) document.getElementById('cookie-banner').style.display = 'block';
         function accettaCookie() { localStorage.setItem('cookie-ok', 'true'); document.getElementById('cookie-banner').style.display = 'none'; }
 
+
+// Esempio rapido per testare se la ricerca è collegata bene
+async function cerca() {
+    const query = document.getElementById('search-input').value;
+    if (!query) return;
+
+    // Test ricerca Film
+    const res = await fetch(`https://api.themoviedb.org/3/search/multi?api_key=${TMDB_KEY}&query=${query}&language=it-IT`);
+    const data = await res.json();
+    console.log("Risultati trovati:", data.results);
+    
+    // Qui andrà il resto del tuo codice per mostrare i risultati...
+}
         async function cerca() {
             const query = document.getElementById('search-input').value;
             const container = document.getElementById('risultati');
