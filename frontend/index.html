@@ -6,57 +6,40 @@
     <title>Opinia - Home</title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bulma@0.9.4/css/bulma.min.css">
     <style>
-        html { background-color: #0b0b0b !important; }
-        body { background-color: #0b0b0b !important; color: #e0e0e0; min-height: 100vh; }
-        .card { background-color: #1a1a1a; color: white; border-radius: 8px; border: none; height: 100%; transition: 0.3s; }
-        .card:hover { transform: scale(1.05); }
+        html, body { background-color: #0b0b0b !important; color: #e0e0e0; min-height: 100vh; }
         .box { background-color: #1a1a1a !important; border: 1px solid #333; }
-        .poster-img { aspect-ratio: 2/3; object-fit: cover; border-radius: 4px; width: 100%; }
-        .filter-btn.is-active { background-color: #00e054 !important; color: #000 !important; }
-        
-        /* Stelle Recensione */
+        .card { background-color: #1a1a1a; color: white; border: none; cursor: pointer; transition: 0.3s; }
+        .card:hover { transform: scale(1.02); }
+        .poster-img { aspect-ratio: 2/3; object-fit: cover; border-radius: 4px; }
+        .filter-btn.is-active { background-color: #00e054 !important; color: black !important; }
         .star-rating { display: flex; flex-direction: row-reverse; justify-content: center; font-size: 2rem; }
         .star-rating input { display: none; }
         .star-rating label { color: #444; cursor: pointer; }
         .star-rating input:checked ~ label, .star-rating label:hover, .star-rating label:hover ~ label { color: #00e054; }
-        
-        #cookie-banner { position: fixed; bottom: 0; width: 100%; z-index: 9999; background: #1a1a1a; border-top: 2px solid #00e054; display: none; }
     </style>
 </head>
 <body>
-
     <nav class="navbar is-black">
         <div class="container">
-            <div class="navbar-brand">
-                <a class="navbar-item is-size-4 has-text-weight-bold has-text-success" href="index.html">OPINIA</a>
-            </div>
-            <div class="navbar-end">
-                <a class="navbar-item" href="profilo.html">Profilo</a>
-            </div>
+            <div class="navbar-brand"><a class="navbar-item has-text-success is-size-4 has-text-weight-bold" href="index.html">OPINIA</a></div>
+            <div class="navbar-end"><a class="navbar-item" href="profilo.html">Profilo</a></div>
         </div>
     </nav>
 
     <div class="container mt-5 px-3">
         <div class="box">
             <div class="field has-addons">
-                <div class="control is-expanded">
-                    <input id="search-input" class="input is-dark" type="text" placeholder="Cerca film, giochi, libri...">
-                </div>
-                <div class="control">
-                    <button class="button is-success" onclick="cerca()">Cerca</button>
-                </div>
+                <div class="control is-expanded"><input id="search-input" class="input is-dark" type="text" placeholder="Cerca..."></div>
+                <div class="control"><button class="button is-success" onclick="cerca()">Cerca</button></div>
             </div>
-            
             <div class="buttons is-centered">
-                <button class="button is-small is-dark is-rounded filter-btn is-active" data-tipo="ALL" onclick="cambiaFiltro('ALL', this)">Tutto</button>
-                <button class="button is-small is-dark is-rounded filter-btn" data-tipo="FILM" onclick="cambiaFiltro('FILM', this)">Film</button>
-                <button class="button is-small is-dark is-rounded filter-btn" data-tipo="GIOCO" onclick="cambiaFiltro('GIOCO', this)">Giochi</button>
-                <button class="button is-small is-dark is-rounded filter-btn" data-tipo="LIBRO" onclick="cambiaFiltro('LIBRO', this)">Libri</button>
+                <button class="button is-small is-dark filter-btn is-active" onclick="setFiltro('ALL', this)">Tutto</button>
+                <button class="button is-small is-dark filter-btn" onclick="setFiltro('FILM', this)">Film</button>
+                <button class="button is-small is-dark filter-btn" onclick="setFiltro('GIOCO', this)">Giochi</button>
+                <button class="button is-small is-dark filter-btn" onclick="setFiltro('LIBRO', this)">Libri</button>
             </div>
-
             <div id="risultati" class="columns is-multiline mt-3"></div>
         </div>
-
         <h2 class="title is-4 has-text-white mt-6">Ultime Recensioni</h2>
         <div id="feed" class="columns is-multiline"></div>
     </div>
@@ -64,7 +47,7 @@
     <div id="modal-recensione" class="modal">
         <div class="modal-background" onclick="chiudiModale()"></div>
         <div class="modal-content px-3">
-            <div class="box has-background-black-ter">
+            <div class="box">
                 <h3 id="modal-titolo" class="title is-4 has-text-white has-text-centered"></h3>
                 <div class="star-rating mb-4">
                     <input type="radio" id="st5" name="voto" value="5"><label for="st5">★</label>
@@ -81,150 +64,87 @@
     </div>
 
     <script>
-      const TMDB_KEY = "2961a456fd35a9ce508d19628ecc6267"; 
-    const RAWG_KEY = "ae4f373c956c46cca14e32d20aa0628e";
-    const API_BASE = "https://opinia-backend.onrender.com";
-    
-    let operaCorrente = null;
-    let filtroAttuale = "ALL";
+        const TMDB_KEY = "2961a456fd35a9ce508d19628ecc6267"; 
+        const RAWG_KEY = "ae4f373c956c46cca14e32d20aa0628e";
+        const API_BASE = "https://opinia-backend.onrender.com";
+        let operaCorrente = null;
+        let filtroAttuale = 'ALL';
 
-    function cambiaFiltro(tipo, btn) {
-        filtroAttuale = tipo;
-        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('is-active'));
-        btn.classList.add('is-active');
-        cerca();
-    }
+        function setFiltro(f, btn) {
+            filtroAttuale = f;
+            document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('is-active'));
+            btn.classList.add('is-active');
+            cerca();
+        }
 
-    document.getElementById('search-input').addEventListener('input', () => {
-        clearTimeout(window.searchTimeout);
-        window.searchTimeout = setTimeout(cerca, 500);
-    });
-
-// Ricerca Libri corretta
-    async function cerca() {
-        const query = document.getElementById('search-input').value;
-        const container = document.getElementById('risultati');
-        if (!query || query.length < 2) { container.innerHTML = ""; return; }
-
-        container.innerHTML = "<p class='column is-12 has-text-centered has-text-warning'>Caricamento...</p>";
-
-        try {
-            const promesse = [];
-            if (filtroAttuale === 'ALL' || filtroAttuale === 'FILM') promesse.push(fetch(`https://api.themoviedb.org/3/search/movie?api_key=${TMDB_KEY}&query=${encodeURIComponent(query)}&language=it-IT`).then(r => r.json()));
-            else promesse.push(Promise.resolve(null));
-
-            if (filtroAttuale === 'ALL' || filtroAttuale === 'GIOCO') promesse.push(fetch(`https://api.rawg.io/api/games?key=${RAWG_KEY}&search=${encodeURIComponent(query)}`).then(r => r.json()));
-            else promesse.push(Promise.resolve(null));
-
-            // URL LIBRI CORRETTO (Senza chiavi necessarie)
-            if (filtroAttuale === 'ALL' || filtroAttuale === 'LIBRO') promesse.push(fetch(`https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(query)}`).then(r => r.json()));
-            else promesse.push(Promise.resolve(null));
-
-            const [movies, games, books] = await Promise.all(promesse);
-            container.innerHTML = "";
-
-            if (movies?.results) movies.results.slice(0, 4).forEach(m => displayItem(m.title, 'FILM', m.poster_path ? `https://image.tmdb.org/t/p/w500${m.poster_path}` : 'https://via.placeholder.com/500x750?text=Film'));
-            if (games?.results) games.results.slice(0, 4).forEach(g => displayItem(g.name, 'GIOCO', g.background_image || 'https://via.placeholder.com/500x750?text=Gioco'));
+        async function cerca() {
+            const q = document.getElementById('search-input').value;
+            const resDiv = document.getElementById('risultati');
+            if(q.length < 2) return;
+            resDiv.innerHTML = "<p class='column is-12 has-text-centered'>Caricamento...</p>";
             
-            // Logica Libri migliorata
-            if (books?.items) {
-                books.items.slice(0, 4).forEach(b => {
-                    const info = b.volumeInfo;
-                    const img = info.imageLinks ? info.imageLinks.thumbnail.replace('http:', 'https:') : 'https://via.placeholder.com/500x750?text=Libro';
-                    displayItem(info.title, 'LIBRO', img);
-                });
-            }
-        } catch (e) { container.innerHTML = "Errore durante la ricerca."; }
-    }
+            const p = [];
+            if(filtroAttuale==='ALL' || filtroAttuale==='FILM') p.push(fetch(`https://api.themoviedb.org/3/search/movie?api_key=${TMDB_KEY}&query=${q}&language=it-IT`).then(r=>r.json())); else p.push(null);
+            if(filtroAttuale==='ALL' || filtroAttuale==='GIOCO') p.push(fetch(`https://api.rawg.io/api/games?key=${RAWG_KEY}&search=${q}`).then(r=>r.json())); else p.push(null);
+            if(filtroAttuale==='ALL' || filtroAttuale==='LIBRO') p.push(fetch(`https://www.googleapis.com/books/v1/volumes?q=${q}`).then(r=>r.json())); else p.push(null);
 
-    async function apriRecensione(titolo, tipo, img) {
-        try {
+            const [m, g, b] = await Promise.all(p);
+            resDiv.innerHTML = "";
+            if(m?.results) m.results.slice(0,4).forEach(x => display(x.title, 'FILM', `https://image.tmdb.org/t/p/w500${x.poster_path}`));
+            if(g?.results) g.results.slice(0,4).forEach(x => display(x.name, 'GIOCO', x.background_image));
+            if(b?.items) b.items.slice(0,4).forEach(x => display(x.volumeInfo.title, 'LIBRO', x.volumeInfo.imageLinks?.thumbnail));
+        }
+
+        function display(t, tipo, img) {
+            if(!img) img = "https://via.placeholder.com/150x225?text=No+Image";
+            const d = document.createElement('div');
+            d.className = "column is-3";
+            d.innerHTML = `<div class="card" onclick="apriModale('${t.replace(/'/g, "\\'")}', '${tipo}', '${img}')">
+                <div class="card-image"><figure class="image"><img src="${img}" class="poster-img"></figure></div>
+                <div class="card-content p-2"><p class="is-size-7 has-text-weight-bold">${t}</p></div>
+            </div>`;
+            document.getElementById('risultati').appendChild(d);
+        }
+
+        async function apriModale(titolo, tipo, img) {
             document.getElementById('modal-titolo').innerText = "Attendi...";
             document.getElementById('modal-recensione').classList.add('is-active');
-
-            // 1. Inviamo i dati al server
             const res = await fetch(`${API_BASE}/opere/importa`, {
                 method: 'POST',
                 headers: {'Content-Type': 'application/json'},
                 body: JSON.stringify({ titolo, tipo, copertina_url: img })
             });
-
-            // 2. RECUPERO ID SICURO
-            // Se il server non ci dà l'ID direttamente, lo cerchiamo subito dopo
-            const data = await res.json();
-            
-            const resOpere = await fetch(`${API_BASE}/opere`);
-            const elenco = await resOpere.json();
-            // Cerchiamo l'opera nell'elenco per essere certi di avere l'ID
-            operaCorrente = elenco.find(o => o.titolo === titolo);
-
-            if (operaCorrente) {
-                document.getElementById('modal-titolo').innerText = titolo;
-            } else {
-                throw new Error("ID non trovato");
-            }
-        } catch (e) {
-            alert("Il database non risponde. Controlla che Render sia attivo.");
-            chiudiModale();
+            operaCorrente = await res.json(); // Riceve l'opera con l'ID dal server
+            document.getElementById('modal-titolo').innerText = titolo;
         }
-    }
 
-    async function inviaRecensione() {
-        const voto = document.querySelector('input[name="voto"]:checked')?.value;
-        const testo = document.getElementById('testo-area').value;
-        const userRaw = localStorage.getItem('utente');
-        
-        if(!userRaw) return alert("Accedi prima!");
-        const u = JSON.parse(userRaw);
-        
-        // CORREZIONE ID: Cerchiamo in tutti i posti possibili l'ID utente
-        const userId = u.id || u.id_utente || u.uid;
-
-        if(!voto) return alert("Seleziona le stelle!");
-
-        // Se operaCorrente non ha id_opera, lo cerchiamo in .id (spesso Supabase lo chiama id)
-        const idOpera = operaCorrente.id_opera || operaCorrente.id;
-
-        if(!idOpera) return alert("L'opera non è ancora stata registrata nel DB. Riprova.");
-
-        try {
-            const res = await fetch(`${API_BASE}/recensioni`, { 
-                method: 'POST', 
-                headers: {'Content-Type': 'application/json'}, 
-                body: JSON.stringify({ 
-                    id_utente: userId, 
-                    id_opera: idOpera, 
-                    voto: parseFloat(voto), 
-                    testo: testo 
-                }) 
+        async function inviaRecensione() {
+            const v = document.querySelector('input[name="voto"]:checked')?.value;
+            const t = document.getElementById('testo-area').value;
+            const user = JSON.parse(localStorage.getItem('utente'));
+            if(!user) return alert("Accedi!");
+            if(!v) return alert("Voto!");
+            await fetch(`${API_BASE}/recensioni`, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ id_utente: user.id, id_opera: operaCorrente.id_opera, voto: v, testo: t })
             });
-            
-            if(res.ok) {
-                alert("Recensione pubblicata con successo!");
-                location.reload();
-            } else {
-                alert("Il server ha rifiutato la recensione. Forse l'hai già recensito?");
-            }
-        } catch (e) { 
-            alert("Errore di rete. Controlla la connessione."); 
+            location.reload();
         }
-    }
 
-    function chiudiModale() { document.getElementById('modal-recensione').classList.remove('is-active'); }
+        function chiudiModale() { document.getElementById('modal-recensione').classList.remove('is-active'); }
 
-    async function caricaFeed() {
-        try {
+        async function caricaFeed() {
             const res = await fetch(`${API_BASE}/recensioni/recente`);
             const dati = await res.json();
             dati.forEach(r => {
-                const div = document.createElement('div');
-                div.className = "column is-4";
-                div.innerHTML = `<div class="box"><strong>${r.username}</strong> su <em>${r.titolo}</em><br><span class="has-text-success">${r.voto} ★</span><p class="is-size-7">${r.testo || ''}</p></div>`;
-                document.getElementById('feed').appendChild(div);
+                const d = document.createElement('div');
+                d.className = "column is-4";
+                d.innerHTML = `<div class="box"><strong>${r.username}</strong> su ${r.titolo}<br><span class="has-text-success">${r.voto} ★</span><p class="is-size-7">${r.testo}</p></div>`;
+                document.getElementById('feed').appendChild(d);
             });
-        } catch (e) {}
-    }
-    caricaFeed();
+        }
+        caricaFeed();
     </script>
 </body>
 </html>

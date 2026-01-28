@@ -8,10 +8,11 @@ app.use(cors());
 app.use(express.json());
 
 const pool = new Pool({
-   
     connectionString: "postgresql://postgres.jiuppnlaowmuanvolwgv:Rationret1512!!5@aws-1-eu-west-1.pooler.supabase.com:6543/postgres",
     ssl: { rejectUnauthorized: false }
 });
+
+// REGISTRAZIONE
 app.post('/auth/register', async (req, res) => {
     try {
         const { username, email, password } = req.body;
@@ -24,6 +25,7 @@ app.post('/auth/register', async (req, res) => {
     } catch (err) { res.status(500).json({ error: err.message }); }
 });
 
+// LOGIN
 app.post('/auth/login', async (req, res) => {
     try {
         const { email, password } = req.body;
@@ -37,6 +39,22 @@ app.post('/auth/login', async (req, res) => {
     } catch (err) { res.status(500).json({ error: err.message }); }
 });
 
+// IMPORTA OPERA (SISTEMATA)
+app.post('/opere/importa', async (req, res) => {
+    try {
+        const { titolo, tipo, copertina_url } = req.body;
+        // Inserisce se non esiste, altrimenti non fa nulla. RETURNING * ci dà l'ID in ogni caso.
+        const result = await pool.query(
+            `INSERT INTO Opera (titolo, tipo, copertina_url) 
+             VALUES ($1, $2, $3) 
+             ON CONFLICT (titolo) DO UPDATE SET titolo = EXCLUDED.titolo 
+             RETURNING *`,
+            [titolo, tipo, copertina_url]
+        );
+        res.json(result.rows[0]);
+    } catch (err) { res.status(500).json({ error: err.message }); }
+});
+
 app.get('/opere', async (req, res) => {
     try {
         const result = await pool.query('SELECT * FROM Opera ORDER BY id_opera DESC');
@@ -44,17 +62,7 @@ app.get('/opere', async (req, res) => {
     } catch (err) { res.status(500).json({ error: err.message }); }
 });
 
-app.post('/opere/importa', async (req, res) => {
-    try {
-        const { titolo, tipo, copertina_url } = req.body;
-        await pool.query(
-            'INSERT INTO Opera (titolo, tipo, copertina_url) SELECT $1, $2, $3 WHERE NOT EXISTS (SELECT 1 FROM Opera WHERE titolo = $1)',
-            [titolo, tipo, copertina_url]
-        );
-        res.json({ message: 'Ok' });
-    } catch (err) { res.status(500).json({ error: err.message }); }
-});
-
+// RECENSIONI
 app.post('/recensioni', async (req, res) => {
     try {
         const { id_utente, id_opera, voto, testo } = req.body;
@@ -77,25 +85,6 @@ app.get('/recensioni/recente', async (req, res) => {
         res.json(result.rows);
     } catch (err) { res.status(500).json({ error: err.message }); }
 });
-
-app.get('/utenti/:id/stats', async (req, res) => {
-    try {
-        const result = await pool.query('SELECT COUNT(*) as totale FROM Recensione WHERE id_utente = $1', [req.params.id]);
-        res.json(result.rows[0]);
-    } catch (err) { res.status(500).json({ error: err.message }); }
-});
-
-app.get('/utenti/:id/recensioni', async (req, res) => {
-    try {
-        const result = await pool.query(`
-            SELECT r.id_recensione, r.testo, r.voto, r.data_recensione, o.titolo, o.copertina_url 
-            FROM Recensione r 
-            JOIN Opera o ON r.id_opera = o.id_opera 
-            WHERE r.id_utente = $1 ORDER BY r.data_recensione DESC`, [req.params.id]);
-        res.json(result.rows);
-    } catch (err) { res.status(500).json({ error: err.message }); }
-});
-
 
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
