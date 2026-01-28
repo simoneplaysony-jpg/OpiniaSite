@@ -100,10 +100,13 @@
         window.searchTimeout = setTimeout(cerca, 500);
     });
 
+// Ricerca Libri corretta
     async function cerca() {
         const query = document.getElementById('search-input').value;
         const container = document.getElementById('risultati');
         if (!query || query.length < 2) { container.innerHTML = ""; return; }
+
+        container.innerHTML = "<p class='column is-12 has-text-centered has-text-warning'>Caricamento...</p>";
 
         try {
             const promesse = [];
@@ -113,7 +116,8 @@
             if (filtroAttuale === 'ALL' || filtroAttuale === 'GIOCO') promesse.push(fetch(`https://api.rawg.io/api/games?key=${RAWG_KEY}&search=${encodeURIComponent(query)}`).then(r => r.json()));
             else promesse.push(Promise.resolve(null));
 
-            if (filtroAttuale === 'ALL' || filtroAttuale === 'LIBRO') promesse.push(fetch(`https://www.googleapis.com/books/v1/volumes?q=intitle:${encodeURIComponent(query)}&maxResults=4`).then(r => r.json()));
+            // URL LIBRI CORRETTO (Senza chiavi necessarie)
+            if (filtroAttuale === 'ALL' || filtroAttuale === 'LIBRO') promesse.push(fetch(`https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(query)}`).then(r => r.json()));
             else promesse.push(Promise.resolve(null));
 
             const [movies, games, books] = await Promise.all(promesse);
@@ -121,50 +125,46 @@
 
             if (movies?.results) movies.results.slice(0, 4).forEach(m => displayItem(m.title, 'FILM', m.poster_path ? `https://image.tmdb.org/t/p/w500${m.poster_path}` : 'https://via.placeholder.com/500x750?text=Film'));
             if (games?.results) games.results.slice(0, 4).forEach(g => displayItem(g.name, 'GIOCO', g.background_image || 'https://via.placeholder.com/500x750?text=Gioco'));
-            if (books?.items) books.items.forEach(b => displayItem(b.volumeInfo.title, 'LIBRO', b.volumeInfo.imageLinks?.thumbnail || 'https://via.placeholder.com/500x750?text=Libro'));
-        } catch (e) { console.error("Errore ricerca:", e); }
+            
+            // Logica Libri migliorata
+            if (books?.items) {
+                books.items.slice(0, 4).forEach(b => {
+                    const info = b.volumeInfo;
+                    const img = info.imageLinks ? info.imageLinks.thumbnail.replace('http:', 'https:') : 'https://via.placeholder.com/500x750?text=Libro';
+                    displayItem(info.title, 'LIBRO', img);
+                });
+            }
+        } catch (e) { container.innerHTML = "Errore durante la ricerca."; }
     }
 
-    function displayItem(titolo, tipo, img) {
-        const div = document.createElement('div');
-        div.className = "column is-3";
-        const t = titolo.replace(/'/g, "\\'");
-        div.innerHTML = `
-            <div class="card" onclick="apriRecensione('${t}', '${tipo}', '${img}')" style="cursor:pointer">
-                <div class="card-image"><figure class="image"><img src="${img}" class="poster-img"></figure></div>
-                <div class="card-content p-2"><p class="is-size-7 has-text-weight-bold">${titolo}</p><p class="is-size-7 has-text-success">${tipo}</p></div>
-            </div>`;
-        document.getElementById('risultati').appendChild(div);
-    }
-
-async function apriRecensione(titolo, tipo, img) {
+    async function apriRecensione(titolo, tipo, img) {
         try {
-            // 1. Apriamo la modale e mettiamo un caricamento
-            document.getElementById('modal-titolo').innerText = "Sincronizzazione...";
+            document.getElementById('modal-titolo').innerText = "Attendi...";
             document.getElementById('modal-recensione').classList.add('is-active');
 
-            // 2. IMPORTA: diciamo al server di aggiungerlo o trovarlo
-            const res = await fetch(`${API_BASE}/opere/importa`, { 
-                method: 'POST', 
-                headers: {'Content-Type': 'application/json'}, 
-                body: JSON.stringify({ titolo, tipo, copertina_url: img }) 
+            // 1. Inviamo i dati al server
+            const res = await fetch(`${API_BASE}/opere/importa`, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ titolo, tipo, copertina_url: img })
             });
 
-            const operaCreata = await res.json();
-
-            // 3. ASSEGNAZIONE DIRETTA: prendiamo l'ID che ci dà il server
-            // Se il server restituisce l'oggetto direttamente, usiamo quello, 
-            // altrimenti cerchiamo l'id dentro l'oggetto (a seconda di come risponde il tuo backend)
-            operaCorrente = operaCreata;
+            // 2. RECUPERO ID SICURO
+            // Se il server non ci dà l'ID direttamente, lo cerchiamo subito dopo
+            const data = await res.json();
+            
+            const resOpere = await fetch(`${API_BASE}/opere`);
+            const elenco = await resOpere.json();
+            // Cerchiamo l'opera nell'elenco per essere certi di avere l'ID
+            operaCorrente = elenco.find(o => o.titolo === titolo);
 
             if (operaCorrente) {
                 document.getElementById('modal-titolo').innerText = titolo;
             } else {
-                throw new Error("Dati opera mancanti");
+                throw new Error("ID non trovato");
             }
         } catch (e) {
-            console.error(e);
-            alert("Errore nel caricamento dell'opera. Riprova tra poco.");
+            alert("Il database non risponde. Controlla che Render sia attivo.");
             chiudiModale();
         }
     }
