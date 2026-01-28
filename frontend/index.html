@@ -137,36 +137,37 @@
         document.getElementById('risultati').appendChild(div);
     }
 
-   async function apriRecensione(titolo, tipo, img) {
-    try {
-        // 1. Mostra subito un feedback visivo
-        document.getElementById('modal-titolo').innerText = "Caricamento...";
-        document.getElementById('modal-recensione').classList.add('is-active');
+async function apriRecensione(titolo, tipo, img) {
+        try {
+            // 1. Apriamo la modale e mettiamo un caricamento
+            document.getElementById('modal-titolo').innerText = "Sincronizzazione...";
+            document.getElementById('modal-recensione').classList.add('is-active');
 
-        // 2. Importa l'opera e ricevi l'oggetto creato dal server
-        const res = await fetch(`${API_BASE}/opere/importa`, { 
-            method: 'POST', 
-            headers: {'Content-Type': 'application/json'}, 
-            body: JSON.stringify({ titolo, tipo, copertina_url: img }) 
-        });
+            // 2. IMPORTA: diciamo al server di aggiungerlo o trovarlo
+            const res = await fetch(`${API_BASE}/opere/importa`, { 
+                method: 'POST', 
+                headers: {'Content-Type': 'application/json'}, 
+                body: JSON.stringify({ titolo, tipo, copertina_url: img }) 
+            });
 
-        if (!res.ok) throw new Error("Errore importazione");
+            const operaCreata = await res.json();
 
-        // 3. Il server DEVE restituirti l'opera con l'ID (assicurati che il backend lo faccia)
-        const operaSalvata = await res.json();
-        
-        // Se il backend restituisce l'opera dentro un oggetto (es. { data: ... }) usa operaSalvata.data
-        operaCorrente = operaSalvata; 
+            // 3. ASSEGNAZIONE DIRETTA: prendiamo l'ID che ci dà il server
+            // Se il server restituisce l'oggetto direttamente, usiamo quello, 
+            // altrimenti cerchiamo l'id dentro l'oggetto (a seconda di come risponde il tuo backend)
+            operaCorrente = operaCreata;
 
-        // 4. Aggiorna la modale con i dati pronti
-        document.getElementById('modal-titolo').innerText = titolo;
-
-    } catch (e) {
-        console.error(e);
-        alert("Errore nel preparare l'opera. Riprova tra un secondo.");
-        chiudiModale();
+            if (operaCorrente) {
+                document.getElementById('modal-titolo').innerText = titolo;
+            } else {
+                throw new Error("Dati opera mancanti");
+            }
+        } catch (e) {
+            console.error(e);
+            alert("Errore nel caricamento dell'opera. Riprova tra poco.");
+            chiudiModale();
+        }
     }
-}
 
     async function inviaRecensione() {
         const voto = document.querySelector('input[name="voto"]:checked')?.value;
@@ -175,24 +176,38 @@
         
         if(!userRaw) return alert("Accedi prima!");
         const u = JSON.parse(userRaw);
-        const userId = u.id || u.id_utente; // Prova entrambi i nomi
+        
+        // CORREZIONE ID: Cerchiamo in tutti i posti possibili l'ID utente
+        const userId = u.id || u.id_utente || u.uid;
 
-        if(!voto) return alert("Seleziona il numero di stelle!");
-        if(!operaCorrente) return alert("Aspetta un secondo, l'opera non è ancora pronta.");
+        if(!voto) return alert("Seleziona le stelle!");
+
+        // Se operaCorrente non ha id_opera, lo cerchiamo in .id (spesso Supabase lo chiama id)
+        const idOpera = operaCorrente.id_opera || operaCorrente.id;
+
+        if(!idOpera) return alert("L'opera non è ancora stata registrata nel DB. Riprova.");
 
         try {
             const res = await fetch(`${API_BASE}/recensioni`, { 
                 method: 'POST', 
                 headers: {'Content-Type': 'application/json'}, 
-                body: JSON.stringify({ id_utente: userId, id_opera: operaCorrente.id_opera, voto: parseFloat(voto), testo: testo }) 
+                body: JSON.stringify({ 
+                    id_utente: userId, 
+                    id_opera: idOpera, 
+                    voto: parseFloat(voto), 
+                    testo: testo 
+                }) 
             });
+            
             if(res.ok) {
-                alert("Pubblicata!");
+                alert("Recensione pubblicata con successo!");
                 location.reload();
             } else {
-                alert("Il server ha rifiutato la recensione.");
+                alert("Il server ha rifiutato la recensione. Forse l'hai già recensito?");
             }
-        } catch (e) { alert("Errore di connessione."); }
+        } catch (e) { 
+            alert("Errore di rete. Controlla la connessione."); 
+        }
     }
 
     function chiudiModale() { document.getElementById('modal-recensione').classList.remove('is-active'); }
