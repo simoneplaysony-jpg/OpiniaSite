@@ -8,8 +8,8 @@ app.use(cors());
 app.use(express.json());
 
 const pool = new Pool({
-   
-    connectionString: "postgresql://postgres:Rationret1512!!5@db.jiuppnlaowmuanvolwgv.supabase.co:5432/postgres",
+    // Usa la porta 6543 e aggiungi pgbouncer=true se necessario
+    connectionString: "postgresql://postgres:Rationret1512!!5@db.jiuppnlaowmuanvolwgv.supabase.co:6543/postgres?pgbouncer=true",
     ssl: { rejectUnauthorized: false }
 });
 
