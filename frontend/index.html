@@ -6,13 +6,13 @@
     <title>Opinia - Home</title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bulma@0.9.4/css/bulma.min.css">
     <style>
-        html, body { background-color: #0b0b0b !important; color: #e0e0e0; min-height: 100vh; }
-        .box { background-color: #1a1a1a !important; border: 1px solid #333; }
-        .card { background-color: #1a1a1a; color: white; border: none; cursor: pointer; transition: 0.3s; }
-        .card:hover { transform: scale(1.02); }
-        .poster-img { aspect-ratio: 2/3; object-fit: cover; border-radius: 4px; }
-        .filter-btn.is-active { background-color: #00e054 !important; color: black !important; }
-        .star-rating { display: flex; flex-direction: row-reverse; justify-content: center; font-size: 2rem; }
+        body { background: #0b0b0b; color: white; min-height: 100vh; }
+        .box { background: #1a1a1a !important; border: 1px solid #333; }
+        .card { background: #1a1a1a; color: white; border: none; cursor: pointer; transition: 0.2s; }
+        .card:hover { transform: translateY(-5px); }
+        .poster-img { aspect-ratio: 2/3; object-fit: cover; border-radius: 4px; width: 100%; }
+        .filter-btn.is-active { background: #00e054 !important; color: black !important; }
+        .star-rating { display: flex; flex-direction: row-reverse; font-size: 2rem; justify-content: center; }
         .star-rating input { display: none; }
         .star-rating label { color: #444; cursor: pointer; }
         .star-rating input:checked ~ label, .star-rating label:hover, .star-rating label:hover ~ label { color: #00e054; }
@@ -29,7 +29,7 @@
     <div class="container mt-5 px-3">
         <div class="box">
             <div class="field has-addons">
-                <div class="control is-expanded"><input id="search-input" class="input is-dark" type="text" placeholder="Cerca..."></div>
+                <div class="control is-expanded"><input id="search-input" class="input is-dark" type="text" placeholder="Cerca film, giochi, libri..."></div>
                 <div class="control"><button class="button is-success" onclick="cerca()">Cerca</button></div>
             </div>
             <div class="buttons is-centered">
@@ -40,14 +40,13 @@
             </div>
             <div id="risultati" class="columns is-multiline mt-3"></div>
         </div>
-        <h2 class="title is-4 has-text-white mt-6">Ultime Recensioni</h2>
-        <div id="feed" class="columns is-multiline"></div>
+        <div id="feed" class="columns is-multiline mt-5"></div>
     </div>
 
     <div id="modal-recensione" class="modal">
         <div class="modal-background" onclick="chiudiModale()"></div>
         <div class="modal-content px-3">
-            <div class="box">
+            <div class="box has-background-black-bis">
                 <h3 id="modal-titolo" class="title is-4 has-text-white has-text-centered"></h3>
                 <div class="star-rating mb-4">
                     <input type="radio" id="st5" name="voto" value="5"><label for="st5">★</label>
@@ -84,24 +83,24 @@
             resDiv.innerHTML = "<p class='column is-12 has-text-centered'>Caricamento...</p>";
             
             const p = [];
-            if(filtroAttuale==='ALL' || filtroAttuale==='FILM') p.push(fetch(`https://api.themoviedb.org/3/search/movie?api_key=${TMDB_KEY}&query=${q}&language=it-IT`).then(r=>r.json())); else p.push(null);
-            if(filtroAttuale==='ALL' || filtroAttuale==='GIOCO') p.push(fetch(`https://api.rawg.io/api/games?key=${RAWG_KEY}&search=${q}`).then(r=>r.json())); else p.push(null);
-            if(filtroAttuale==='ALL' || filtroAttuale==='LIBRO') p.push(fetch(`https://www.googleapis.com/books/v1/volumes?q=${q}`).then(r=>r.json())); else p.push(null);
+            if(filtroAttuale==='ALL' || filtroAttuale==='FILM') p.push(fetch(`https://api.themoviedb.org/3/search/movie?api_key=${TMDB_KEY}&query=${encodeURIComponent(q)}&language=it-IT`).then(r=>r.json())); else p.push(null);
+            if(filtroAttuale==='ALL' || filtroAttuale==='GIOCO') p.push(fetch(`https://api.rawg.io/api/games?key=${RAWG_KEY}&search=${encodeURIComponent(q)}`).then(r=>r.json())); else p.push(null);
+            if(filtroAttuale==='ALL' || filtroAttuale==='LIBRO') p.push(fetch(`https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(q)}`).then(r=>r.json())); else p.push(null);
 
             const [m, g, b] = await Promise.all(p);
             resDiv.innerHTML = "";
-            if(m?.results) m.results.slice(0,4).forEach(x => display(x.title, 'FILM', `https://image.tmdb.org/t/p/w500${x.poster_path}`));
+            if(m?.results) m.results.slice(0,4).forEach(x => display(x.title, 'FILM', x.poster_path ? `https://image.tmdb.org/t/p/w500${x.poster_path}` : ''));
             if(g?.results) g.results.slice(0,4).forEach(x => display(x.name, 'GIOCO', x.background_image));
             if(b?.items) b.items.slice(0,4).forEach(x => display(x.volumeInfo.title, 'LIBRO', x.volumeInfo.imageLinks?.thumbnail));
         }
 
         function display(t, tipo, img) {
-            if(!img) img = "https://via.placeholder.com/150x225?text=No+Image";
             const d = document.createElement('div');
             d.className = "column is-3";
-            d.innerHTML = `<div class="card" onclick="apriModale('${t.replace(/'/g, "\\'")}', '${tipo}', '${img}')">
-                <div class="card-image"><figure class="image"><img src="${img}" class="poster-img"></figure></div>
-                <div class="card-content p-2"><p class="is-size-7 has-text-weight-bold">${t}</p></div>
+            const imgUrl = img || "https://via.placeholder.com/500x750?text=No+Image";
+            d.innerHTML = `<div class="card" onclick="apriModale('${t.replace(/'/g, "\\'")}', '${tipo}', '${imgUrl}')">
+                <div class="card-image"><figure class="image"><img src="${imgUrl}" class="poster-img"></figure></div>
+                <div class="card-content p-2"><p class="is-size-7 has-text-weight-bold">${t}</p><p class="is-size-7 has-text-success">${tipo}</p></div>
             </div>`;
             document.getElementById('risultati').appendChild(d);
         }
@@ -109,13 +108,15 @@
         async function apriModale(titolo, tipo, img) {
             document.getElementById('modal-titolo').innerText = "Attendi...";
             document.getElementById('modal-recensione').classList.add('is-active');
-            const res = await fetch(`${API_BASE}/opere/importa`, {
-                method: 'POST',
-                headers: {'Content-Type': 'application/json'},
-                body: JSON.stringify({ titolo, tipo, copertina_url: img })
-            });
-            operaCorrente = await res.json(); // Riceve l'opera con l'ID dal server
-            document.getElementById('modal-titolo').innerText = titolo;
+            try {
+                const res = await fetch(`${API_BASE}/opere/importa`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ titolo, tipo, copertina_url: img })
+                });
+                operaCorrente = await res.json();
+                document.getElementById('modal-titolo').innerText = titolo;
+            } catch(e) { alert("Errore database"); chiudiModale(); }
         }
 
         async function inviaRecensione() {
@@ -123,7 +124,7 @@
             const t = document.getElementById('testo-area').value;
             const user = JSON.parse(localStorage.getItem('utente'));
             if(!user) return alert("Accedi!");
-            if(!v) return alert("Voto!");
+            if(!v) return alert("Seleziona il voto!");
             await fetch(`${API_BASE}/recensioni`, {
                 method: 'POST',
                 headers: {'Content-Type': 'application/json'},
@@ -135,14 +136,16 @@
         function chiudiModale() { document.getElementById('modal-recensione').classList.remove('is-active'); }
 
         async function caricaFeed() {
-            const res = await fetch(`${API_BASE}/recensioni/recente`);
-            const dati = await res.json();
-            dati.forEach(r => {
-                const d = document.createElement('div');
-                d.className = "column is-4";
-                d.innerHTML = `<div class="box"><strong>${r.username}</strong> su ${r.titolo}<br><span class="has-text-success">${r.voto} ★</span><p class="is-size-7">${r.testo}</p></div>`;
-                document.getElementById('feed').appendChild(d);
-            });
+            try {
+                const res = await fetch(`${API_BASE}/recensioni/recente`);
+                const dati = await res.json();
+                dati.forEach(r => {
+                    const d = document.createElement('div');
+                    d.className = "column is-4";
+                    d.innerHTML = `<div class="box"><strong>${r.username}</strong> su ${r.titolo}<br><span class="has-text-success">${r.voto} ★</span><p class="is-size-7">${r.testo}</p></div>`;
+                    document.getElementById('feed').appendChild(d);
+                });
+            } catch(e) {}
         }
         caricaFeed();
     </script>
