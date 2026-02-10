@@ -49,5 +49,8 @@ app.get('/recensioni/recente', async (req, res) => {
     } catch (err) { res.status(500).json({ error: err.message }); }
 });
 
+app.get('/', (req, res) => {
+    res.send("Il server di Opinia è attivo e funzionante!");
+});
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => console.log(`Server online sulla porta ${PORT}`));
