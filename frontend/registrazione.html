@@ -2,99 +2,47 @@
 <html lang="it">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Opinia - Registrazione</title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bulma@0.9.4/css/bulma.min.css">
     <style>
-        body { 
-            background-color: #0b0b0b; 
-            min-height: 100vh; 
-            display: flex; 
-            align-items: center; 
-            justify-content: center; 
-            margin: 0;
-        }
-        .box { 
-            background-color: #1a1a1a !important; 
-            width: 100%;
-            max-width: 450px; 
-            border-radius: 12px; 
-            border: 1px solid #333;
-        }
-        .input { 
-            background-color: #2c2c2c !important; 
-            border-color: #444 !important; 
-            color: white !important; 
-        }
-        .input::placeholder { color: #888; }
-        .input:focus { border-color: #00e054 !important; box-shadow: none; }
-        .label { color: #b5b5b5 !important; }
+        body { background-color: #0b0b0b; color: white; min-height: 100vh; display: flex; align-items: center; justify-content: center; }
+        .box { background-color: #1a1a1a !important; border: 1px solid #333; width: 100%; max-width: 400px; }
+        .input { background-color: #2c2c2c !important; color: white !important; border-color: #444 !important; }
     </style>
 </head>
 <body>
-    <div class="box p-6">
-        <h1 class="title has-text-white has-text-centered">Crea Account</h1>
-        
-        <div class="field">
-            <label class="label">Username</label>
-            <div class="control">
-                <input class="input" type="text" id="username" placeholder="Scegli un nome utente">
-            </div>
-        </div>
-
-        <div class="field">
-            <label class="label">Email</label>
-            <div class="control">
-                <input class="input" type="email" id="email" placeholder="esempio@email.it">
-            </div>
-        </div>
-
-        <div class="field">
-            <label class="label">Password</label>
-            <div class="control">
-                <input class="input" type="password" id="password" placeholder="Minimo 6 caratteri">
-            </div>
-        </div>
-
-        <button class="button is-success is-fullwidth mt-5" onclick="eseguiRegistrazione()">Registrati</button>
-        
-        <p class="has-text-centered mt-4">
-            <a href="login.html" class="has-text-grey-light is-size-7">Hai già un account? Accedi qui</a>
-        </p>
+    <div class="box">
+        <h1 class="title has-text-white has-text-centered">Registrati</h1>
+        <div class="field"><label class="label has-text-grey-light">Username</label><input class="input" type="text" id="reg-user"></div>
+        <div class="field"><label class="label has-text-grey-light">Email</label><input class="input" type="email" id="reg-email"></div>
+        <div class="field mb-5"><label class="label has-text-grey-light">Password</label><input class="input" type="password" id="reg-pass"></div>
+        <button class="button is-success is-fullwidth" onclick="registra()">Crea Account</button>
     </div>
 
     <script>
-        // AGGIORNATO CON IL TUO NUOVO LINK DI RENDER
+        // ASSICURATI CHE QUESTO URL SIA CORRETTO
         const API_BASE = "https://opinia-backend.onrender.com";
 
-        function eseguiRegistrazione() {
-            const username = document.getElementById('username').value;
-            const email = document.getElementById('email').value;
-            const password = document.getElementById('password').value;
+        async function registra() {
+            const username = document.getElementById('reg-user').value;
+            const email = document.getElementById('reg-email').value;
+            const password = document.getElementById('reg-pass').value;
 
-            if (!username || !email || !password) {
-                alert("Compila tutti i campi!");
-                return;
-            }
-
-            fetch(`${API_BASE}/auth/register`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ username, email, password })
-            })
-            .then(async res => {
-                const data = await res.json();
+            try {
+                const res = await fetch(`${API_BASE}/auth/register`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, email, password })
+                });
                 if (res.ok) {
-                    alert('Registrazione completata! Ora puoi accedere.');
+                    alert("Registrazione completata! Ora fai il login.");
                     window.location.href = 'login.html';
                 } else {
-                    alert('Errore: ' + (data.error || 'Errore durante la registrazione'));
+                    alert("Errore: il server ha risposto con un problema.");
                 }
-            })
-            .catch(err => {
-                console.error("Errore fetch:", err);
-                alert("Il server non risponde. Assicurati che il backend su Render sia attivo.");
-            });
+            } catch (err) {
+                alert("Impossibile contattare Render. Assicurati che il server sia sveglio!");
+            }
         }
     </script>
 </body>
