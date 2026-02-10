@@ -52,5 +52,26 @@ app.get('/recensioni/recente', async (req, res) => {
 app.get('/', (req, res) => {
     res.send("Il server di Opinia è attivo e funzionante!");
 });
+
+app.post('/auth/register', async (req, res) => {
+    console.log("Dati ricevuti dal sito:", req.body);
+    try {
+        const { username, email, password } = req.body;
+        const hashedPassword = await bcrypt.hash(password, 10);
+        
+        console.log("Provo a inserire nel database...");
+        await pool.query(
+            'INSERT INTO Utente (username, email, password_hash) VALUES ($1, $2, $3)',
+            [username, email, hashedPassword]
+        );
+        
+        console.log("Inserimento riuscito!");
+        res.status(201).json({ message: 'Ok' });
+    } catch (err) {
+        console.error("ERRORE DATABASE:", err.message);
+        res.status(500).json({ error: "Errore DB: " + err.message });
+    }
+});
+
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => console.log(`Server online sulla porta ${PORT}`));
