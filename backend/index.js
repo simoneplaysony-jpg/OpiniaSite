@@ -8,7 +8,7 @@ app.use(cors());
 app.use(express.json());
 
 const pool = new Pool({
-    connectionString: "postgresql://postgres.jiuppnlaowmuanvolwgv:Rationret1512!!5@aws-1-eu-west-1.pooler.supabase.com:6543/postgres",
+    connectionString: "postgresql://postgres.jiuppnlaowmuanvolwgv:Rationret1512@aws-1-eu-west-1.pooler.supabase.com:6543/postgres",
     ssl: { rejectUnauthorized: false }
 });
 
