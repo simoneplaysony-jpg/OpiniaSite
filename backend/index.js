@@ -7,37 +7,12 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
-// Connessione basata sulla tua immagine "Transaction Pooler - IPv4 Compatible"
 const pool = new Pool({
     connectionString: "postgresql://postgres.jiuppnlaowmuanvolwgv:Rationret1512!!5@aws-1-eu-west-1.pooler.supabase.com:6543/postgres",
     ssl: { rejectUnauthorized: false }
 });
 
-// Registrazione
-app.post('/auth/register', async (req, res) => {
-    try {
-        const { username, email, password } = req.body;
-        const hashedPassword = await bcrypt.hash(password, 10);
-        await pool.query('INSERT INTO Utente (username, email, password_hash) VALUES ($1, $2, $3)', [username, email, hashedPassword]);
-        res.status(201).json({ message: 'Ok' });
-    } catch (err) { res.status(500).json({ error: err.message }); }
-});
-
-// Login
-app.post('/auth/login', async (req, res) => {
-    try {
-        const { email, password } = req.body;
-        const result = await pool.query('SELECT * FROM Utente WHERE email = $1', [email]);
-        if (result.rows.length === 0) return res.status(401).json({ error: 'No' });
-        const user = result.rows[0];
-        const match = await bcrypt.compare(password, user.password_hash);
-        if (match) {
-            res.json({ user: { id: user.id_utente, username: user.username, email: user.email } });
-        } else { res.status(401).json({ error: 'No' }); }
-    } catch (err) { res.status(500).json({ error: err.message }); }
-});
-
-// Importa Opera - Restituisce l'oggetto completo con l'ID
+// Importa Opera (Restituisce sempre l'ID per il frontend)
 app.post('/opere/importa', async (req, res) => {
     try {
         const { titolo, tipo, copertina_url } = req.body;
@@ -51,28 +26,28 @@ app.post('/opere/importa', async (req, res) => {
     } catch (err) { res.status(500).json({ error: err.message }); }
 });
 
-// Recensioni
+// Recensioni (Con conversione sicura dei numeri)
 app.post('/recensioni', async (req, res) => {
     try {
         const { id_utente, id_opera, voto, testo } = req.body;
-        await pool.query('INSERT INTO Recensione (id_utente, id_opera, voto, testo) VALUES ($1, $2, $3, $4)', [id_utente, id_opera, voto, testo]);
+        await pool.query(
+            'INSERT INTO Recensione (id_utente, id_opera, voto, testo) VALUES ($1, $2, $3, $4)',
+            [parseInt(id_utente), parseInt(id_opera), parseFloat(voto), testo]
+        );
         res.json({ message: 'Ok' });
     } catch (err) { res.status(500).json({ error: err.message }); }
 });
 
 app.get('/recensioni/recente', async (req, res) => {
-    const result = await pool.query(`
-        SELECT r.id_recensione, r.data_recensione, u.username, o.titolo
-        FROM Recensione r
-        JOIN Utente u ON r.id_utente = u.id_utente
-        JOIN Opera o ON r.id_opera = o.id_opera
-        ORDER BY r.data_recensione DESC
-        LIMIT 6
-    `);
-    console.log(result.rows); // 👈 GUARDA QUESTO
-    res.json(result.rows);
+    try {
+        const result = await pool.query(`
+            SELECT r.*, u.username, o.titolo FROM Recensione r 
+            JOIN Utente u ON r.id_utente = u.id_utente 
+            JOIN Opera o ON r.id_opera = o.id_opera 
+            ORDER BY r.data_recensione DESC LIMIT 6`);
+        res.json(result.rows);
+    } catch (err) { res.status(500).json({ error: err.message }); }
 });
 
-
 const PORT = process.env.PORT || 3000;
-app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
+app.listen(PORT, () => console.log(`Server online sulla porta ${PORT}`));

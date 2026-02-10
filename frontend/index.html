@@ -105,34 +105,44 @@
             document.getElementById('risultati').appendChild(d);
         }
 
-        async function apriModale(titolo, tipo, img) {
-            document.getElementById('modal-titolo').innerText = "Attendi...";
-            document.getElementById('modal-recensione').classList.add('is-active');
-            try {
-                const res = await fetch(`${API_BASE}/opere/importa`, {
-                    method: 'POST',
-                    headers: {'Content-Type': 'application/json'},
-                    body: JSON.stringify({ titolo, tipo, copertina_url: img })
-                });
-                operaCorrente = await res.json();
-                document.getElementById('modal-titolo').innerText = titolo;
-            } catch(e) { alert("Errore database"); chiudiModale(); }
-        }
 
-        async function inviaRecensione() {
-            const v = document.querySelector('input[name="voto"]:checked')?.value;
-            const t = document.getElementById('testo-area').value;
-            const user = JSON.parse(localStorage.getItem('utente'));
-            if(!user) return alert("Accedi!");
-            if(!v) return alert("Seleziona il voto!");
-            await fetch(`${API_BASE}/recensioni`, {
-                method: 'POST',
-                headers: {'Content-Type': 'application/json'},
-                body: JSON.stringify({ id_utente: user.id, id_opera: operaCorrente.id_opera, voto: v, testo: t })
-            });
+async function apriModale(titolo, tipo, img) {
+    document.getElementById('modal-titolo').innerText = "Sincronizzazione...";
+    document.getElementById('modal-recensione').classList.add('is-active');
+    try {
+        const res = await fetch(`${API_BASE}/opere/importa`, {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({ titolo, tipo, copertina_url: img })
+        });
+        operaCorrente = await res.json();
+        document.getElementById('modal-titolo').innerText = titolo;
+    } catch(e) { alert("Errore di connessione al server."); chiudiModale(); }
+}
+
+async function inviaRecensione() {
+    const v = document.querySelector('input[name="voto"]:checked')?.value;
+    const t = document.getElementById('testo-area').value;
+    const user = JSON.parse(localStorage.getItem('utente'));
+    
+    if(!user) return alert("Devi fare il Login!");
+    if(!v) return alert("Seleziona un voto!");
+
+    const userId = user.id || user.id_utente;
+    const operaId = operaCorrente.id_opera || operaCorrente.id;
+
+    try {
+        const res = await fetch(`${API_BASE}/recensioni`, {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({ id_utente: userId, id_opera: operaId, voto: v, testo: t })
+        });
+        if(res.ok) {
+            alert("Recensione pubblicata!");
             location.reload();
-        }
-
+        } else { alert("Errore nell'invio."); }
+    } catch(e) { alert("Errore di rete."); }
+}
         function chiudiModale() { document.getElementById('modal-recensione').classList.remove('is-active'); }
 
         async function caricaFeed() {
