@@ -145,19 +145,31 @@ async function inviaRecensione() {
 }
         function chiudiModale() { document.getElementById('modal-recensione').classList.remove('is-active'); }
 
-        async function caricaFeed() {
-            try {
-                const res = await fetch(`${API_BASE}/recensioni/recente`);
-                const dati = await res.json();
-                dati.forEach(r => {
-                    const d = document.createElement('div');
-                    d.className = "column is-4";
-                    d.innerHTML = `<div class="box"><strong>${r.username}</strong> su ${r.titolo}<br><span class="has-text-success">${r.voto} ★</span><p class="is-size-7">${r.testo}</p></div>`;
-                    document.getElementById('feed').appendChild(d);
-                });
-            } catch(e) {}
-        }
-        caricaFeed();
+async function caricaFeed() {
+    try {
+        const res = await fetch(`${API_BASE}/recensioni/recente`);
+        const dati = await res.json();
+        const feedDiv = document.getElementById('feed');
+        feedDiv.innerHTML = ""; // Pulisce il feed prima di caricare
+        
+        dati.forEach(r => {
+            const d = document.createElement('div');
+            d.className = "column is-4";
+            d.innerHTML = `
+                <div class="box has-background-black-ter has-text-white">
+                    <strong>${r.username}</strong> ha recensito <strong>${r.titolo}</strong>
+                    <br>
+                    <span class="has-text-success">${r.voto} ★</span>
+                    <p class="is-size-7 mt-2">${r.testo || ""}</p>
+                </div>`;
+            feedDiv.appendChild(d);
+        });
+    } catch (e) {
+        console.error("Errore caricamento feed:", e);
+    }
+}
+
+caricaFeed();
     </script>
 </body>
 </html>
