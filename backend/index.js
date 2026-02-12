@@ -38,18 +38,21 @@ app.post('/recensioni', async (req, res) => {
     } catch (err) { res.status(500).json({ error: err.message }); }
 });
 
-app.get('/recensioni/recente', async (req, res) => {
-    try {
-        const result = await pool.query(`
-            SELECT r.id_recensione, r.voto, r.testo, r.data_recensione, u.username, o.titolo, o.copertina_url 
-            FROM Recensione r 
-            JOIN Utente u ON r.id_utente = u.id_utente 
-            JOIN Opera o ON r.id_opera = o.id_opera 
-            ORDER BY r.data_recensione DESC LIMIT 6`);
-        res.json(result.rows);
-    } catch (err) { res.status(500).json({ error: err.message }); }
+app.post('/recensioni', async (req, res) => {
+  console.log("POST /recensioni body:", req.body);
+  try {
+    const { id_utente, id_opera, voto, testo } = req.body;
+    const result = await pool.query(
+      'INSERT INTO Recensione (id_utente, id_opera, voto, testo, data_recensione) VALUES ($1, $2, $3, $4, NOW()) RETURNING *',
+      [parseInt(id_utente), parseInt(id_opera), parseFloat(voto), testo]
+    );
+    console.log("Inserita recensione id:", result.rows[0]?.id_recensione);
+    res.json(result.rows[0]);
+  } catch (err) {
+    console.error("ERRORE /recensioni:", err.stack || err);
+    res.status(500).json({ error: err.message });
+  }
 });
-
 app.get('/', (req, res) => {
     res.send("Il server di Opinia è attivo e funzionante!");
 });

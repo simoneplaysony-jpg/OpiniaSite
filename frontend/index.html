@@ -121,30 +121,29 @@ async function apriModale(titolo, tipo, img) {
 }
 
 async function inviaRecensione() {
-    const v = document.querySelector('input[name="voto"]:checked')?.value;
-    const t = document.getElementById('testo-area').value;
-    const user = JSON.parse(localStorage.getItem('utente'));
-    
-    if(!user) return alert("Devi fare il Login!");
-    if(!v) return alert("Seleziona un voto!");
-
-    const userId = user.id || user.id_utente;
-    const operaId = operaCorrente.id_opera || operaCorrente.id;
-
-    try {
-        const res = await fetch(`${API_BASE}/recensioni`, {
-            method: 'POST',
-            headers: {'Content-Type': 'application/json'},
-            body: JSON.stringify({ id_utente: userId, id_opera: operaId, voto: v, testo: t })
-        });
-        if(res.ok) {
-            alert("Recensione pubblicata!");
-            document.querySelector('input[name="voto"]:checked').checked = false;
-            document.getElementById('testo-area').value = '';
-            chiudiModale();
-            caricaFeed();
-        } else { alert("Errore nell'invio."); }
-    } catch(e) { alert("Errore di rete: " + e.message); }
+  const v = document.querySelector('input[name="voto"]:checked')?.value;
+  const t = document.getElementById('testo-area').value;
+  const user = JSON.parse(localStorage.getItem('utente'));
+  if(!user) return alert("Devi fare il Login!");
+  if(!v) return alert("Seleziona un voto!");
+  const userId = user.id || user.id_utente;
+  const operaId = operaCorrente.id_opera || operaCorrente.id;
+  console.log('Invio recensione:', { userId, operaId, voto: v, testo: t });
+  try {
+    const res = await fetch(`${API_BASE}/recensioni`, {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ id_utente: userId, id_opera: operaId, voto: v, testo: t })
+    });
+    const text = await res.text();
+    console.log('Risposta server:', res.status, text);
+    if(res.ok) {
+      alert("Recensione pubblicata!");
+      // reset UI...
+    } else {
+      alert("Errore nell'invio: " + text);
+    }
+  } catch(e) { alert("Errore di rete: " + e.message); }
 }
 
 async function caricaFeed() {
