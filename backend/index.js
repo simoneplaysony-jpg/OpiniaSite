@@ -30,18 +30,19 @@ app.post('/opere/importa', async (req, res) => {
 app.post('/recensioni', async (req, res) => {
     try {
         const { id_utente, id_opera, voto, testo } = req.body;
-        await pool.query(
-            'INSERT INTO Recensione (id_utente, id_opera, voto, testo) VALUES ($1, $2, $3, $4)',
+        const result = await pool.query(
+            'INSERT INTO Recensione (id_utente, id_opera, voto, testo, data_recensione) VALUES ($1, $2, $3, $4, NOW()) RETURNING *',
             [parseInt(id_utente), parseInt(id_opera), parseFloat(voto), testo]
         );
-        res.json({ message: 'Ok' });
+        res.json(result.rows[0]);
     } catch (err) { res.status(500).json({ error: err.message }); }
 });
 
 app.get('/recensioni/recente', async (req, res) => {
     try {
         const result = await pool.query(`
-            SELECT r.*, u.username, o.titolo FROM Recensione r 
+            SELECT r.id_recensione, r.voto, r.testo, r.data_recensione, u.username, o.titolo, o.copertina_url 
+            FROM Recensione r 
             JOIN Utente u ON r.id_utente = u.id_utente 
             JOIN Opera o ON r.id_opera = o.id_opera 
             ORDER BY r.data_recensione DESC LIMIT 6`);
@@ -101,7 +102,7 @@ app.get('/utenti/:id/stats', async (req, res) => {
             'SELECT COUNT(*) as totale FROM Recensione WHERE id_utente = $1',
             [parseInt(req.params.id)]
         );
-        res.json({ totale: parseInt(result.rows[0].totale) });
+        res.json({ totale: parseInt(result.rows[0].totale) || 0 });
     } catch (err) {
         res.status(500).json({ error: err.message });
     }

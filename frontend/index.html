@@ -139,27 +139,34 @@ async function inviaRecensione() {
         });
         if(res.ok) {
             alert("Recensione pubblicata!");
-            location.reload();
+            document.querySelector('input[name="voto"]:checked').checked = false;
+            document.getElementById('testo-area').value = '';
+            chiudiModale();
+            caricaFeed();
         } else { alert("Errore nell'invio."); }
-    } catch(e) { alert("Errore di rete."); }
+    } catch(e) { alert("Errore di rete: " + e.message); }
 }
-        function chiudiModale() { document.getElementById('modal-recensione').classList.remove('is-active'); }
 
 async function caricaFeed() {
     try {
         const res = await fetch(`${API_BASE}/recensioni/recente`);
         const dati = await res.json();
         const feedDiv = document.getElementById('feed');
-        feedDiv.innerHTML = ""; // Pulisce il feed prima di caricare
+        feedDiv.innerHTML = "";
+        
+        if(!dati || dati.length === 0) {
+            feedDiv.innerHTML = "<p class='column is-12 has-text-centered has-text-grey'>Nessuna recensione ancora</p>";
+            return;
+        }
         
         dati.forEach(r => {
             const d = document.createElement('div');
             d.className = "column is-4";
             d.innerHTML = `
                 <div class="box has-background-black-ter has-text-white">
-                    <strong>${r.username}</strong> ha recensito <strong>${r.titolo}</strong>
+                    <strong>${r.username || 'Anonimo'}</strong> ha recensito <strong>${r.titolo || 'Sconosciuto'}</strong>
                     <br>
-                    <span class="has-text-success">${r.voto} ★</span>
+                    <span class="has-text-success">${r.voto || 0} ★</span>
                     <p class="is-size-7 mt-2">${r.testo || ""}</p>
                 </div>`;
             feedDiv.appendChild(d);
@@ -169,7 +176,7 @@ async function caricaFeed() {
     }
 }
 
-caricaFeed();
+chiudiModale();
     </script>
 </body>
 </html>
