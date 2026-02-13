@@ -63,7 +63,6 @@ app.post('/auth/login', async (req, res) => {
     }
 });
 
-// --- OPERE ---
 app.post('/opere/importa', async (req, res) => {
     try {
         const { titolo, tipo, copertina_url } = req.body;
@@ -73,7 +72,7 @@ app.post('/opere/importa', async (req, res) => {
              ON CONFLICT (titolo) DO UPDATE SET copertina_url = EXCLUDED.copertina_url 
              RETURNING *`, [titolo, tipo, copertina_url]
         );
-        res.json(result.rows[0]);
+        res.json(result.rows[0]); // Deve restituire l'oggetto con id_opera
     } catch (err) {
         res.status(500).json({ error: err.message });
     }
