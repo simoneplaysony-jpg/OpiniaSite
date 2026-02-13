@@ -113,19 +113,26 @@
             document.getElementById('risultati').appendChild(d);
         }
 
-        async function apriModale(titolo, tipo, img) {
-            document.getElementById('modal-titolo').innerText = "Sincronizzazione...";
-            document.getElementById('modal-recensione').classList.add('is-active');
-            try {
-                const res = await fetch(`${API_BASE}/opere/importa`, {
-                    method: 'POST',
-                    headers: {'Content-Type': 'application/json'},
-                    body: JSON.stringify({ titolo, tipo, copertina_url: img })
-                });
-                operaCorrente = await res.json();
-                document.getElementById('modal-titolo').innerText = titolo;
-            } catch(e) { alert("Errore server."); chiudiModale(); }
-        }
+ async function apriModale(titolo, tipo, img) {
+    console.log("Sincronizzo opera:", titolo); // Debug
+    document.getElementById('modal-titolo').innerText = "Sincronizzazione...";
+    document.getElementById('modal-recensione').classList.add('is-active');
+    try {
+        const res = await fetch(`${API_BASE}/opere/importa`, {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({ titolo, tipo, copertina_url: img })
+        });
+        if (!res.ok) throw new Error("Errore server importazione");
+        operaCorrente = await res.json();
+        console.log("Opera salvata con ID:", operaCorrente.id_opera);
+        document.getElementById('modal-titolo').innerText = titolo;
+    } catch(e) { 
+        console.error(e);
+        alert("Errore durante la sincronizzazione dell'opera."); 
+        chiudiModale(); 
+    }
+}
 
         async function inviaRecensione() {
             const v = document.querySelector('input[name="voto"]:checked')?.value;
@@ -148,26 +155,42 @@
             } catch(e) { alert("Errore connessione."); }
         }
 
-        async function caricaFeed() {
-            try {
-                const res = await fetch(`${API_BASE}/recensioni/recente`);
-                const dati = await res.json();
-                const feedDiv = document.getElementById('feed');
-                feedDiv.innerHTML = "";
-                dati.forEach(r => {
-                    const d = document.createElement('div');
-                    d.className = "column is-4";
-                    d.innerHTML = `
-                        <div class="review-card has-text-white">
-                            <img src="${r.copertina_url}" class="review-poster">
-                            <p class="is-size-6"><strong>${r.username}</strong> su <strong>${r.titolo}</strong></p>
-                            <p class="has-text-success">${'★'.repeat(Math.round(r.voto))}</p>
-                            <p class="is-size-7 mt-2">"${r.testo}"</p>
-                        </div>`;
-                    feedDiv.appendChild(d);
-                });
-            } catch (e) { console.error("Errore feed:", e); }
+async function caricaFeed() {
+    try {
+        const res = await fetch(`${API_BASE}/recensioni/recente`);
+        const dati = await res.json();
+        
+        const feedDiv = document.getElementById('feed');
+        feedDiv.innerHTML = "";
+
+        // CONTROLLO DI SICUREZZA: Se dati non è un array, usciamo o mostriamo errore
+        if (!Array.isArray(dati)) {
+            console.error("I dati ricevuti non sono un array:", dati);
+            feedDiv.innerHTML = "<p class='column is-12 has-text-centered has-text-grey'>Errore nel caricamento del feed.</p>";
+            return;
         }
+
+        if (dati.length === 0) {
+            feedDiv.innerHTML = "<p class='column is-12 has-text-centered has-text-grey'>Nessuna recensione ancora. Sii il primo!</p>";
+            return;
+        }
+
+        dati.forEach(r => {
+            const d = document.createElement('div');
+            d.className = "column is-4";
+            d.innerHTML = `
+                <div class="review-card has-text-white">
+                    <img src="${r.copertina_url || 'https://via.placeholder.com/150'}" class="review-poster">
+                    <p class="is-size-6"><strong>${r.username}</strong> su <strong>${r.titolo}</strong></p>
+                    <p class="has-text-success">${'★'.repeat(Math.min(5, Math.max(0, Math.round(r.voto))))}</p>
+                    <p class="is-size-7 mt-2">"${r.testo}"</p>
+                </div>`;
+            feedDiv.appendChild(d);
+        });
+    } catch (e) { 
+        console.error("Errore fetch feed:", e);
+    }
+}
 
         function chiudiModale() {
             document.getElementById('modal-recensione').classList.remove('is-active');

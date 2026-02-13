@@ -96,13 +96,19 @@ app.post('/recensioni', async (req, res) => {
 app.get('/recensioni/recente', async (req, res) => {
     try {
         const result = await pool.query(`
-            SELECT r.id_recensione, r.voto, r.testo, r.data_recensione, u.username, o.titolo, o.copertina_url 
+            SELECT 
+                r.id_recensione, r.voto, r.testo, r.data_recensione, 
+                u.username, 
+                COALESCE(o.titolo, 'Opera sconosciuta') as titolo, 
+                COALESCE(o.copertina_url, 'https://via.placeholder.com/150') as copertina_url
             FROM Recensione r 
             JOIN Utente u ON r.id_utente = u.id_utente 
-            JOIN Opera o ON r.id_opera = o.id_opera 
+            LEFT JOIN Opera o ON r.id_opera = o.id_opera 
             ORDER BY r.data_recensione DESC LIMIT 6`);
-        res.json(result.rows);
+        
+        res.json(result.rows || []); 
     } catch (err) {
+        console.error("ERRORE FEED:", err.message);
         res.status(500).json({ error: err.message });
     }
 });
