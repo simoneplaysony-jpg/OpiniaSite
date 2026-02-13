@@ -8,7 +8,7 @@
     <style>
         body { background: #0b0b0b; color: white; min-height: 100vh; }
         .box { background: #1a1a1a !important; border: 1px solid #333; }
-        .card { background: #1a1a1a; color: white; border: none; cursor: pointer; transition: 0.2s; }
+        .card { background: #1a1a1a; color: white; border: none; cursor: pointer; transition: 0.2s; height: 100%; }
         .card:hover { transform: translateY(-5px); }
         .poster-img { aspect-ratio: 2/3; object-fit: cover; border-radius: 4px; width: 100%; }
         .filter-btn.is-active { background: #00e054 !important; color: black !important; }
@@ -16,6 +16,8 @@
         .star-rating input { display: none; }
         .star-rating label { color: #444; cursor: pointer; }
         .star-rating input:checked ~ label, .star-rating label:hover, .star-rating label:hover ~ label { color: #00e054; }
+        .review-card { background: #1a1a1a; border: 1px solid #333; border-radius: 8px; padding: 15px; }
+        .review-poster { width: 100%; border-radius: 5px; margin-bottom: 10px; }
     </style>
 </head>
 <body>
@@ -40,7 +42,9 @@
             </div>
             <div id="risultati" class="columns is-multiline mt-3"></div>
         </div>
-        <div id="feed" class="columns is-multiline mt-5"></div>
+
+        <h2 class="title is-4 has-text-white mt-6">Ultime Recensioni</h2>
+        <div id="feed" class="columns is-multiline"></div>
     </div>
 
     <div id="modal-recensione" class="modal">
@@ -68,6 +72,9 @@
         const API_BASE = "https://opinia-backend.onrender.com";
         let operaCorrente = null;
         let filtroAttuale = 'ALL';
+
+        // Avvio automatico
+        window.onload = caricaFeed;
 
         function setFiltro(f, btn) {
             filtroAttuale = f;
@@ -98,84 +105,74 @@
             const d = document.createElement('div');
             d.className = "column is-3";
             const imgUrl = img || "https://via.placeholder.com/500x750?text=No+Image";
-            d.innerHTML = `<div class="card" onclick="apriModale('${t.replace(/'/g, "\\'")}', '${tipo}', '${imgUrl}')">
-                <div class="card-image"><figure class="image"><img src="${imgUrl}" class="poster-img"></figure></div>
-                <div class="card-content p-2"><p class="is-size-7 has-text-weight-bold">${t}</p><p class="is-size-7 has-text-success">${tipo}</p></div>
-            </div>`;
+            d.innerHTML = `
+                <div class="card" onclick="apriModale('${t.replace(/'/g, "\\'")}', '${tipo}', '${imgUrl}')">
+                    <div class="card-image"><figure class="image"><img src="${imgUrl}" class="poster-img"></figure></div>
+                    <div class="card-content p-2"><p class="is-size-7 has-text-weight-bold">${t}</p><p class="is-size-7 has-text-success">${tipo}</p></div>
+                </div>`;
             document.getElementById('risultati').appendChild(d);
         }
 
-
-async function apriModale(titolo, tipo, img) {
-    document.getElementById('modal-titolo').innerText = "Sincronizzazione...";
-    document.getElementById('modal-recensione').classList.add('is-active');
-    try {
-        const res = await fetch(`${API_BASE}/opere/importa`, {
-            method: 'POST',
-            headers: {'Content-Type': 'application/json'},
-            body: JSON.stringify({ titolo, tipo, copertina_url: img })
-        });
-        operaCorrente = await res.json();
-        document.getElementById('modal-titolo').innerText = titolo;
-    } catch(e) { alert("Errore di connessione al server."); chiudiModale(); }
-}
-
-async function inviaRecensione() {
-  const v = document.querySelector('input[name="voto"]:checked')?.value;
-  const t = document.getElementById('testo-area').value;
-  const user = JSON.parse(localStorage.getItem('utente'));
-  if(!user) return alert("Devi fare il Login!");
-  if(!v) return alert("Seleziona un voto!");
-  const userId = user.id || user.id_utente;
-  const operaId = operaCorrente.id_opera || operaCorrente.id;
-  console.log('Invio recensione:', { userId, operaId, voto: v, testo: t });
-  try {
-    const res = await fetch(`${API_BASE}/recensioni`, {
-      method: 'POST',
-      headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({ id_utente: userId, id_opera: operaId, voto: v, testo: t })
-    });
-    const text = await res.text();
-    console.log('Risposta server:', res.status, text);
-    if(res.ok) {
-      alert("Recensione pubblicata!");
-      // reset UI...
-    } else {
-      alert("Errore nell'invio: " + text);
-    }
-  } catch(e) { alert("Errore di rete: " + e.message); }
-}
-
-async function caricaFeed() {
-    try {
-        const res = await fetch(`${API_BASE}/recensioni/recente`);
-        const dati = await res.json();
-        const feedDiv = document.getElementById('feed');
-        feedDiv.innerHTML = "";
-        
-        if(!dati || dati.length === 0) {
-            feedDiv.innerHTML = "<p class='column is-12 has-text-centered has-text-grey'>Nessuna recensione ancora</p>";
-            return;
+        async function apriModale(titolo, tipo, img) {
+            document.getElementById('modal-titolo').innerText = "Sincronizzazione...";
+            document.getElementById('modal-recensione').classList.add('is-active');
+            try {
+                const res = await fetch(`${API_BASE}/opere/importa`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ titolo, tipo, copertina_url: img })
+                });
+                operaCorrente = await res.json();
+                document.getElementById('modal-titolo').innerText = titolo;
+            } catch(e) { alert("Errore server."); chiudiModale(); }
         }
-        
-        dati.forEach(r => {
-            const d = document.createElement('div');
-            d.className = "column is-4";
-            d.innerHTML = `
-                <div class="box has-background-black-ter has-text-white">
-                    <strong>${r.username || 'Anonimo'}</strong> ha recensito <strong>${r.titolo || 'Sconosciuto'}</strong>
-                    <br>
-                    <span class="has-text-success">${r.voto || 0} ★</span>
-                    <p class="is-size-7 mt-2">${r.testo || ""}</p>
-                </div>`;
-            feedDiv.appendChild(d);
-        });
-    } catch (e) {
-        console.error("Errore caricamento feed:", e);
-    }
-}
 
-chiudiModale();
+        async function inviaRecensione() {
+            const v = document.querySelector('input[name="voto"]:checked')?.value;
+            const t = document.getElementById('testo-area').value;
+            const user = JSON.parse(localStorage.getItem('utente'));
+            if(!user) return alert("Devi fare il Login!");
+            if(!v) return alert("Seleziona un voto!");
+
+            try {
+                const res = await fetch(`${API_BASE}/recensioni`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ id_utente: user.id_utente, id_opera: operaCorrente.id_opera, voto: v, testo: t })
+                });
+                if(res.ok) {
+                    alert("Recensione pubblicata!");
+                    chiudiModale();
+                    caricaFeed();
+                }
+            } catch(e) { alert("Errore connessione."); }
+        }
+
+        async function caricaFeed() {
+            try {
+                const res = await fetch(`${API_BASE}/recensioni/recente`);
+                const dati = await res.json();
+                const feedDiv = document.getElementById('feed');
+                feedDiv.innerHTML = "";
+                dati.forEach(r => {
+                    const d = document.createElement('div');
+                    d.className = "column is-4";
+                    d.innerHTML = `
+                        <div class="review-card has-text-white">
+                            <img src="${r.copertina_url}" class="review-poster">
+                            <p class="is-size-6"><strong>${r.username}</strong> su <strong>${r.titolo}</strong></p>
+                            <p class="has-text-success">${'★'.repeat(Math.round(r.voto))}</p>
+                            <p class="is-size-7 mt-2">"${r.testo}"</p>
+                        </div>`;
+                    feedDiv.appendChild(d);
+                });
+            } catch (e) { console.error("Errore feed:", e); }
+        }
+
+        function chiudiModale() {
+            document.getElementById('modal-recensione').classList.remove('is-active');
+            document.getElementById('testo-area').value = "";
+        }
     </script>
 </body>
 </html>
