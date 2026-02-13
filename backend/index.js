@@ -7,12 +7,26 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
-// Configurazione Pool per Supabase (usa variabili d'ambiente su Render!)
+// Il codice cercherà la variabile su Render. Se non la trova (in locale), usa quella di backup.
+const connectionString = process.env.DATABASE_URL || "postgresql://postgres.jiuppnlaowmuanvolwgv:OpiniaPassword2026@aws-1-eu-west-1.pooler.supabase.com:6543/postgres";
+
+// Aggiungiamo il parametro per il pgbouncer se non è presente
+const finalConfig = connectionString.includes('?') 
+    ? connectionString 
+    : `${connectionString}?pgbouncer=true`;
+
 const pool = new Pool({
-    connectionString: process.env.DATABASE_URL || "postgresql://postgres.jiuppnlaowmuanvolwgv:Rationret1512@aws-1-eu-west-1.pooler.supabase.com:6543/postgres",
-    ssl: { rejectUnauthorized: false },
-    max: 10,
-    idleTimeoutMillis: 30000,
+    connectionString: finalConfig,
+    ssl: { rejectUnauthorized: false }
+});
+
+// Questo log ti aiuterà a capire se la connessione fallisce di nuovo
+pool.on('connect', () => {
+    console.log("Connesso al database Supabase con successo!");
+});
+
+pool.on('error', (err) => {
+    console.error('Errore del database:', err.message);
 });
 
 // Test rotta principale
