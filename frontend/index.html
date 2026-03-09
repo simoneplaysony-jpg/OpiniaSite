@@ -101,6 +101,7 @@
       .feed-grid { grid-template-columns: 1fr; }
     }
   </style>
+
 </head>
 <body>
 
@@ -164,11 +165,15 @@
 <!-- TOAST -->
 <div class="toast" id="toast"></div>
 
+  <script>
+  window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+</script>
+<script defer src="/_vercel/insights/script.js"></script>
+
 <script>
   const API_BASE  = "https://opinia-backend.onrender.com";
   const TMDB_KEY  = "2961a456fd35a9ce508d19628ecc6267";
   const RAWG_KEY  = "ae4f373c956c46cca14e32d20aa0628e";
-
   let filtroAttuale  = 'ALL';
   let operaCorrente  = null;
   const utente       = JSON.parse(localStorage.getItem('utente'));
