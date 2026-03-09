@@ -1,49 +1,244 @@
 <!DOCTYPE html>
 <html lang="it">
 <head>
-    <meta charset="UTF-8">
-    <title>Opinia - Registrazione</title>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bulma@0.9.4/css/bulma.min.css">
-    <style>
-        body { background-color: #0b0b0b; color: white; min-height: 100vh; display: flex; align-items: center; justify-content: center; }
-        .box { background-color: #1a1a1a !important; border: 1px solid #333; width: 100%; max-width: 400px; }
-        .input { background-color: #2c2c2c !important; color: white !important; border-color: #444 !important; }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Opinia — Registrazione</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bulma@0.9.4/css/bulma.min.css">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      background: #0b0b0b;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Segoe UI', sans-serif;
+      padding: 1rem;
+    }
+    .card-reg {
+      background: #1a1a1a;
+      border: 1px solid #2a2a2a;
+      border-radius: 16px;
+      padding: 2.5rem 2rem;
+      width: 100%;
+      max-width: 420px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.6);
+    }
+    .logo {
+      font-size: 2rem;
+      font-weight: 900;
+      letter-spacing: 4px;
+      color: #00e054;
+      text-align: center;
+      margin-bottom: 0.3rem;
+    }
+    .tagline {
+      text-align: center;
+      color: #666;
+      font-size: 0.8rem;
+      margin-bottom: 2rem;
+      letter-spacing: 1px;
+    }
+    .field-label {
+      color: #999;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-bottom: 0.4rem;
+    }
+    .my-input {
+      width: 100%;
+      background: #111;
+      border: 1px solid #333;
+      border-radius: 8px;
+      color: white;
+      font-size: 0.95rem;
+      padding: 0.75rem 1rem;
+      outline: none;
+      transition: border-color 0.2s;
+      margin-bottom: 1.2rem;
+    }
+    .my-input:focus { border-color: #00e054; }
+    .my-input::placeholder { color: #444; }
+    .my-input.error { border-color: #ff6b6b; }
+    .hint {
+      font-size: 0.72rem;
+      color: #555;
+      margin-top: -1rem;
+      margin-bottom: 1rem;
+    }
+    .password-wrap { position: relative; }
+    .password-wrap .my-input { padding-right: 3rem; }
+    .toggle-pw {
+      position: absolute;
+      right: 1rem;
+      top: 50%;
+      transform: translateY(-50%);
+      cursor: pointer;
+      color: #555;
+      font-size: 0.85rem;
+      background: none;
+      border: none;
+      padding: 0;
+    }
+    .strength-bar {
+      height: 4px;
+      border-radius: 4px;
+      background: #222;
+      margin-top: -1rem;
+      margin-bottom: 1rem;
+      overflow: hidden;
+    }
+    .strength-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 4px;
+      transition: width 0.3s, background 0.3s;
+    }
+    .btn-reg {
+      width: 100%;
+      background: #00e054;
+      color: #000;
+      font-weight: 800;
+      font-size: 1rem;
+      border: none;
+      border-radius: 8px;
+      padding: 0.85rem;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+      margin-bottom: 1rem;
+    }
+    .btn-reg:hover { background: #00c647; }
+    .btn-reg:active { transform: scale(0.98); }
+    .btn-reg:disabled { background: #1a5c2a; color: #555; cursor: not-allowed; }
+    .back-link {
+      display: block;
+      text-align: center;
+      font-size: 0.85rem;
+      color: #555;
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+    .back-link:hover { color: #00e054; }
+    .msg {
+      border-radius: 8px;
+      font-size: 0.85rem;
+      padding: 0.6rem 1rem;
+      margin-bottom: 1rem;
+      display: none;
+    }
+    .msg.visible { display: block; }
+    .msg.error   { background: #2d0f0f; border: 1px solid #7a1a1a; color: #ff6b6b; }
+    .msg.success { background: #0f2d16; border: 1px solid #1a7a3a; color: #00e054; }
+  </style>
 </head>
 <body>
-    <div class="box">
-        <h1 class="title has-text-white has-text-centered">Registrati</h1>
-        <div class="field"><label class="label has-text-grey-light">Username</label><input class="input" type="text" id="reg-user"></div>
-        <div class="field"><label class="label has-text-grey-light">Email</label><input class="input" type="email" id="reg-email"></div>
-        <div class="field mb-5"><label class="label has-text-grey-light">Password</label><input class="input" type="password" id="reg-pass"></div>
-        <button class="button is-success is-fullwidth" onclick="registra()">Crea Account</button>
+  <div class="card-reg">
+    <div class="logo">OPINIA</div>
+    <div class="tagline">CREA IL TUO ACCOUNT</div>
+
+    <div class="msg error"   id="msg-error"></div>
+    <div class="msg success" id="msg-ok"></div>
+
+    <div>
+      <div class="field-label">Username</div>
+      <input class="my-input" type="text" id="reg-user" placeholder="il_tuo_nick" autocomplete="username" maxlength="30">
+      <div class="hint">Minimo 3 caratteri, solo lettere, numeri e _</div>
+    </div>
+    <div>
+      <div class="field-label">Email</div>
+      <input class="my-input" type="email" id="reg-email" placeholder="latua@email.com" autocomplete="email">
+    </div>
+    <div>
+      <div class="field-label">Password</div>
+      <div class="password-wrap">
+        <input class="my-input" type="password" id="reg-pass" placeholder="••••••••"
+               autocomplete="new-password" oninput="aggiornaStrength(this.value)">
+        <button class="toggle-pw" type="button" onclick="togglePw()">👁</button>
+      </div>
+      <div class="strength-bar"><div class="strength-fill" id="strength-fill"></div></div>
+    </div>
+    <div>
+      <div class="field-label">Conferma Password</div>
+      <input class="my-input" type="password" id="reg-pass2" placeholder="••••••••"
+             autocomplete="new-password" onkeydown="if(event.key==='Enter') registra()">
     </div>
 
-    <script>
-        // ASSICURATI CHE QUESTO URL SIA CORRETTO
-        const API_BASE = "https://opinia-backend.onrender.com";
+    <button class="btn-reg" id="btn-reg" onclick="registra()">Crea Account</button>
+    <a href="login.html" class="back-link">← Hai già un account? Accedi</a>
+  </div>
 
-        async function registra() {
-            const username = document.getElementById('reg-user').value;
-            const email = document.getElementById('reg-email').value;
-            const password = document.getElementById('reg-pass').value;
+  <script>
+    const API_BASE = "https://opinia-backend.onrender.com";
 
-            try {
-                const res = await fetch(`${API_BASE}/auth/register`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ username, email, password })
-                });
-                if (res.ok) {
-                    alert("Registrazione completata! Ora fai il login.");
-                    window.location.href = 'login.html';
-                } else {
-                    alert("Errore: il server ha risposto con un problema.");
-                }
-            } catch (err) {
-                alert("Impossibile contattare Render. Assicurati che il server sia sveglio!");
-            }
+    function mostra(tipo, msg) {
+      ['error','success'].forEach(t => {
+        const el = document.getElementById(`msg-${t}`);
+        el.classList.remove('visible');
+        el.innerText = '';
+      });
+      const el = document.getElementById(`msg-${tipo}`);
+      el.innerText = msg;
+      el.classList.add('visible');
+    }
+
+    function togglePw() {
+      const inp = document.getElementById('reg-pass');
+      inp.type = inp.type === 'password' ? 'text' : 'password';
+    }
+
+    function aggiornaStrength(pw) {
+      const fill = document.getElementById('strength-fill');
+      let score = 0;
+      if (pw.length >= 8)   score++;
+      if (/[A-Z]/.test(pw)) score++;
+      if (/[0-9]/.test(pw)) score++;
+      if (/[^A-Za-z0-9]/.test(pw)) score++;
+      const colors = ['#ff4444','#ff9800','#f0d000','#00e054'];
+      fill.style.width   = `${score * 25}%`;
+      fill.style.background = colors[score - 1] || '#222';
+    }
+
+    async function registra() {
+      const username = document.getElementById('reg-user').value.trim();
+      const email    = document.getElementById('reg-email').value.trim();
+      const password = document.getElementById('reg-pass').value;
+      const pass2    = document.getElementById('reg-pass2').value;
+      const btn      = document.getElementById('btn-reg');
+
+      // Validazione client
+      if (username.length < 3)          return mostra('error', 'Username troppo corto (min. 3 caratteri).');
+      if (!/^[\w_]+$/.test(username))   return mostra('error', 'Username: solo lettere, numeri e _.');
+      if (!email.includes('@'))          return mostra('error', 'Email non valida.');
+      if (password.length < 6)           return mostra('error', 'Password troppo corta (min. 6 caratteri).');
+      if (password !== pass2)            return mostra('error', 'Le password non coincidono.');
+
+      btn.disabled = true;
+      btn.innerText = 'Creazione in corso...';
+
+      try {
+        const res  = await fetch(`${API_BASE}/auth/register`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username, email, password }),
+        });
+        const data = await res.json();
+
+        if (res.ok) {
+          mostra('success', '✅ Account creato! Reindirizzamento al login...');
+          setTimeout(() => window.location.href = 'login.html', 1800);
+        } else {
+          mostra('error', data.error || 'Errore durante la registrazione.');
         }
-    </script>
+      } catch {
+        mostra('error', 'Impossibile contattare il server.');
+      } finally {
+        btn.disabled = false;
+        btn.innerText = 'Crea Account';
+      }
+    }
+  </script>
 </body>
 </html>

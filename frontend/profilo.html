@@ -1,118 +1,299 @@
 <!DOCTYPE html>
 <html lang="it">
 <head>
-    <meta charset="UTF-8">
-    <title>Opinia | Profilo</title>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bulma@0.9.4/css/bulma.min.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
-    <style>
-        :root { --accent: #ff9800; --bg: #0b0b0b; }
-        html, body { 
-            height: 100%; 
-            margin: 0; 
-            background-color: var(--bg) !important; 
-        }
-        body { color: white; display: flex; flex-direction: column; min-height: 100vh; padding-top: 5rem; }
-        .stats-box { background: #161616; border-radius: 15px; padding: 1.5rem; text-align: center; border: 1px solid #333; }
-        .my-review-card { background: #161616; border-radius: 12px; padding: 1rem; margin-bottom: 1rem; border: 1px solid #222; display: flex; align-items: center; }
-        .review-img { width: 50px; height: 70px; object-fit: cover; border-radius: 4px; margin-right: 1rem; }
-        .star-rating { color: var(--accent); }
-        .confirm-box { background: #1a1a1a; border: 1px solid #444; border-radius: 15px; padding: 2rem; text-align: center; }
-        footer { margin-top: auto; }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Opinia — Profilo</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bulma@0.9.4/css/bulma.min.css">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    :root { --green: #00e054; --orange: #ff9800; --bg: #0b0b0b; --card: #161616; --border: #252525; }
+    body { background: var(--bg); color: white; min-height: 100vh; font-family: 'Segoe UI', sans-serif; padding-top: 4.5rem; padding-bottom: 3rem; }
+
+    /* NAV */
+    .navbar { position: fixed; top: 0; left: 0; right: 0; z-index: 100; background: rgba(11,11,11,0.92); backdrop-filter: blur(8px); border-bottom: 1px solid var(--border); height: 4rem; display: flex; align-items: center; padding: 0 1.5rem; justify-content: space-between; }
+    .nav-logo { font-size: 1.4rem; font-weight: 900; letter-spacing: 4px; color: var(--green); text-decoration: none; }
+    .nav-back { color: #aaa; text-decoration: none; font-size: 0.85rem; padding: 0.4rem 0.9rem; border-radius: 20px; border: 1px solid #333; transition: 0.2s; }
+    .nav-back:hover { border-color: var(--green); color: var(--green); }
+    .nav-logout { color: #666; font-size: 0.85rem; background: none; border: none; cursor: pointer; padding: 0.4rem 0.9rem; border-radius: 20px; border: 1px solid transparent; transition: 0.2s; }
+    .nav-logout:hover { color: #ff6b6b; border-color: #7a1a1a; }
+
+    /* HEADER */
+    .profile-header { text-align: center; padding: 2rem 1rem 1.5rem; }
+    .avatar {
+      width: 80px; height: 80px; border-radius: 50%; background: var(--orange);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 2rem; font-weight: 900; color: #000;
+      margin: 0 auto 0.75rem;
+      box-shadow: 0 0 0 4px #1a1a1a, 0 0 0 5px var(--orange);
+    }
+    .profile-username { font-size: 1.6rem; font-weight: 800; margin-bottom: 0.25rem; }
+    .profile-email { color: #666; font-size: 0.85rem; }
+
+    /* STATS */
+    .stats-row { display: flex; justify-content: center; gap: 1rem; margin: 1.5rem auto; max-width: 500px; flex-wrap: wrap; }
+    .stat-box { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 1rem 2rem; text-align: center; min-width: 120px; }
+    .stat-num { font-size: 2rem; font-weight: 900; color: var(--orange); }
+    .stat-lbl { font-size: 0.7rem; color: #666; text-transform: uppercase; letter-spacing: 1px; margin-top: 2px; }
+
+    /* SECTION */
+    .section-title { font-size: 1rem; font-weight: 700; color: white; margin-bottom: 1rem; border-left: 3px solid var(--orange); padding-left: 0.75rem; }
+
+    /* REVIEW CARDS */
+    .review-list { display: flex; flex-direction: column; gap: 0.75rem; }
+    .review-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 1rem; display: flex; gap: 0.9rem; align-items: flex-start; }
+    .review-img { width: 50px; height: 72px; object-fit: cover; border-radius: 6px; flex-shrink: 0; }
+    .review-body { flex: 1; min-width: 0; }
+    .review-title { font-size: 0.95rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .review-tipo { font-size: 0.65rem; color: var(--green); margin-bottom: 4px; }
+    .review-stars { color: var(--orange); font-size: 0.9rem; }
+    .review-testo { font-size: 0.8rem; color: #999; margin-top: 4px; }
+    .review-date  { font-size: 0.7rem; color: #444; margin-top: 4px; }
+    .review-actions { display: flex; gap: 0.4rem; margin-top: 0.5rem; flex-wrap: wrap; }
+    .btn-sm { font-size: 0.72rem; padding: 0.25rem 0.7rem; border-radius: 6px; border: 1px solid; background: transparent; cursor: pointer; transition: 0.2s; }
+    .btn-edit   { color: var(--orange); border-color: var(--orange); }
+    .btn-edit:hover   { background: var(--orange); color: #000; }
+    .btn-delete { color: #ff6b6b; border-color: #ff6b6b; }
+    .btn-delete:hover { background: #ff6b6b; color: #000; }
+    .btn-save   { color: var(--green); border-color: var(--green); }
+    .btn-save:hover   { background: var(--green); color: #000; }
+    .btn-cancel { color: #aaa; border-color: #444; }
+    .btn-cancel:hover { background: #333; }
+
+    /* EDIT FORM */
+    .edit-form { display: none; margin-top: 0.5rem; }
+    .edit-form.open { display: block; }
+    .edit-voto { background: #0e0e0e; border: 1px solid #333; border-radius: 6px; color: white; padding: 0.3rem 0.5rem; width: 70px; font-size: 0.85rem; }
+    .edit-testo { width: 100%; background: #0e0e0e; border: 1px solid #333; border-radius: 6px; color: white; padding: 0.5rem; font-size: 0.8rem; resize: vertical; min-height: 60px; margin-top: 0.4rem; font-family: inherit; outline: none; }
+    .edit-testo:focus { border-color: var(--green); }
+    .edit-actions { display: flex; gap: 0.4rem; margin-top: 0.5rem; }
+
+    /* MODAL CONFIRM */
+    .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 200; display: none; align-items: center; justify-content: center; padding: 1rem; }
+    .modal-overlay.open { display: flex; }
+    .modal-box { background: var(--card); border: 1px solid #2a2a2a; border-radius: 16px; padding: 2rem; max-width: 360px; width: 100%; text-align: center; }
+    .modal-box p { font-size: 1.05rem; font-weight: 600; margin-bottom: 1.5rem; }
+    .modal-btns { display: flex; gap: 0.75rem; justify-content: center; }
+    .btn-danger  { background: #7a1a1a; color: #ff6b6b; border: 1px solid #7a1a1a; border-radius: 8px; padding: 0.6rem 1.5rem; cursor: pointer; font-weight: 700; transition: 0.2s; }
+    .btn-danger:hover { background: #ff6b6b; color: #000; }
+    .btn-neutral { background: transparent; color: #aaa; border: 1px solid #444; border-radius: 8px; padding: 0.6rem 1.5rem; cursor: pointer; font-weight: 700; transition: 0.2s; }
+    .btn-neutral:hover { background: #222; }
+
+    /* MISC */
+    .spinner { width: 24px; height: 24px; border: 3px solid #222; border-top-color: var(--green); border-radius: 50%; animation: spin 0.7s linear infinite; margin: 2rem auto; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .empty-msg { color: #444; text-align: center; padding: 2rem; font-size: 0.9rem; }
+    .toast { position: fixed; bottom: 1.5rem; left: 50%; transform: translateX(-50%); background: #0f2d16; border: 1px solid var(--green); color: var(--green); padding: 0.6rem 1.5rem; border-radius: 30px; font-size: 0.85rem; font-weight: 600; z-index: 999; opacity: 0; transition: opacity 0.3s; pointer-events: none; }
+    .toast.show { opacity: 1; }
+
+    @media (max-width: 600px) { .stat-box { min-width: 100px; padding: 0.75rem 1rem; } }
+  </style>
 </head>
 <body>
-    <div id="modal-confirm" class="modal">
-        <div class="modal-background" onclick="chiudiConferma()"></div>
-        <div class="modal-content is-flex is-justify-content-center">
-            <div class="confirm-box">
-                <p class="title is-5 has-text-white">Eliminare questa recensione?</p>
-                <div class="buttons is-centered mt-4">
-                    <button id="btn-conferma-del" class="button is-danger">Sì</button>
-                    <button class="button is-light" onclick="chiudiConferma()">No</button>
-                </div>
-            </div>
-        </div>
+
+<!-- NAV -->
+<nav class="navbar">
+  <a class="nav-logo" href="index.html">OPINIA</a>
+  <div style="display:flex; gap:0.75rem; align-items:center;">
+    <a href="index.html" class="nav-back">← Home</a>
+    <button class="nav-logout" onclick="logout()">Esci</button>
+  </div>
+</nav>
+
+<!-- CONFIRM MODAL -->
+<div class="modal-overlay" id="modal-confirm">
+  <div class="modal-box">
+    <p>Vuoi davvero eliminare questa recensione?</p>
+    <div class="modal-btns">
+      <button class="btn-danger"  id="btn-del-ok">Elimina</button>
+      <button class="btn-neutral" onclick="chiudiConfirm()">Annulla</button>
     </div>
+  </div>
+</div>
 
-    <nav class="navbar is-fixed-top has-background-black">
-        <div class="container"><a class="navbar-item has-text-white" href="index.html"><i class="fas fa-arrow-left mr-2"></i> Home</a></div>
-    </nav>
+<!-- MAIN -->
+<div style="max-width:760px; margin:0 auto; padding:0 1rem;">
 
-    <div class="container px-4">
-        <div class="has-text-centered mb-6">
-            <div style="width:80px; height:80px; background:var(--accent); border-radius:50%; margin:0 auto 10px; display:flex; align-items:center; justify-content:center; color:black; font-size:2rem; font-weight:bold;" id="avatar">?</div>
-            <h1 id="user-display" class="title is-3 has-text-white">...</h1>
-            <div class="stats-box" style="display:inline-block; min-width:200px;"><p id="stat-count" class="title is-2 has-text-warning">0</p><p class="is-size-7">Recensioni</p></div>
-        </div>
-        <h2 class="title is-4" style="border-left:4px solid var(--accent); padding-left:10px;">Le mie recensioni</h2>
-        <div id="lista-mie-recensioni"></div>
+  <!-- HEADER PROFILO -->
+  <div class="profile-header">
+    <div class="avatar" id="avatar">?</div>
+    <div class="profile-username" id="prof-username">…</div>
+    <div class="profile-email"    id="prof-email">…</div>
+  </div>
+
+  <!-- STATS -->
+  <div class="stats-row">
+    <div class="stat-box">
+      <div class="stat-num" id="stat-totale">—</div>
+      <div class="stat-lbl">Recensioni</div>
     </div>
+    <div class="stat-box">
+      <div class="stat-num" id="stat-media">—</div>
+      <div class="stat-lbl">Media voti</div>
+    </div>
+  </div>
 
-    <footer class="footer has-background-black mt-6" style="border-top: 1px solid #222;">
-        <div class="container content has-text-centered"><p class="is-size-7 has-text-grey">Opinia &copy; 2026</p></div>
-    </footer>
+  <!-- LE MIE RECENSIONI -->
+  <div class="section-title">Le mie recensioni</div>
+  <div class="review-list" id="lista-rec">
+    <div class="spinner"></div>
+  </div>
+</div>
 
-    <script>
-        const utente = JSON.parse(localStorage.getItem('utente'));
-        if (!utente) window.location.href = 'login.html';
-        document.getElementById('user-display').innerText = utente.username;
-        document.getElementById('avatar').innerText = utente.username[0].toUpperCase();
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
 
-        let idDel = null;
+<script>
+  const API_BASE = "https://opinia-backend.onrender.com";
+  const utente   = JSON.parse(localStorage.getItem('utente'));
+  if (!utente) window.location.href = 'login.html';
 
-        async function init() {
+  document.getElementById('prof-username').innerText = utente.username;
+  document.getElementById('prof-email').innerText    = utente.email;
+  document.getElementById('avatar').innerText        = utente.username[0].toUpperCase();
 
-    const rS = await fetch(`${API_BASE}/utenti/${utente.id_utente}/stats`);
-    const dS = await rS.json();
-    document.getElementById('stat-count').innerText = dS.totale || 0;
+  let idDaEliminare = null;
 
-    const rR = await fetch(`${API_BASE}/utenti/${utente.id_utente}/recensioni`);
-    const recs = await rR.json();
+  function logout() {
+    localStorage.removeItem('utente');
+    window.location.href = 'login.html';
+  }
 
+  // ── CARICA DATI ──────────────────────────────────────────────
+  async function init() {
+    const lista = document.getElementById('lista-rec');
+    lista.innerHTML = '<div class="spinner"></div>';
 
-            document.getElementById('lista-mie-recensioni').innerHTML = recs.map(r => `
-                <div class="my-review-card">
-                    <img src="${r.copertina_url}" class="review-img">
-                    <div style="flex-grow: 1;">
-                        <p class="has-text-weight-bold">${r.titolo}</p>
-                        <div id="v-${r.id_recensione}">
-                            <p class="star-rating">${'★'.repeat(r.voto)}</p>
-                            <p class="is-size-7">"${r.testo}"</p>
-                            <div class="mt-2">
-                                <button class="button is-xsmall is-warning is-outlined" onclick="editMode(${r.id_recensione}, ${r.voto}, '${r.testo.replace(/'/g,"")}')">Modifica</button>
-                                <button class="button is-xsmall is-danger is-outlined" onclick="chiediConf(${r.id_recensione})">Elimina</button>
-                            </div>
-                        </div>
-                        <div id="e-${r.id_recensione}" style="display:none;">
-                            <input id="voto-${r.id_recensione}" type="number" class="input is-small mb-1" style="width:60px" min="1" max="5">
-                            <textarea id="testo-${r.id_recensione}" class="textarea is-small mb-1"></textarea>
-                            <button class="button is-xsmall is-success" onclick="save(${r.id_recensione})">Ok</button>
-                            <button class="button is-xsmall is-light" onclick="init()">X</button>
-                        </div>
-                    </div>
-                </div>`).join('');
-        }
+    try {
+      const [statsRes, recsRes] = await Promise.all([
+        fetch(`${API_BASE}/utenti/${utente.id_utente}/stats`),
+        fetch(`${API_BASE}/utenti/${utente.id_utente}/recensioni`),
+      ]);
 
-        function editMode(id, v, t) {
-            document.getElementById(`v-${id}`).style.display = 'none';
-            document.getElementById(`e-${id}`).style.display = 'block';
-            document.getElementById(`voto-${id}`).value = v;
-            document.getElementById(`testo-${id}`).value = t;
-        }
+      const stats = await statsRes.json();
+      const recs  = await recsRes.json();
 
-        function chiediConf(id) { idDel = id; document.getElementById('modal-confirm').classList.add('is-active'); document.getElementById('btn-conferma-del').onclick = eseguiDel; }
-        function chiudiConferma() { document.getElementById('modal-confirm').classList.remove('is-active'); }
-        async function eseguiDel() { await fetch(`https://opinia-backend.onrender.com/recensioni/${idDel}`, {method:'DELETE'}); chiudiConferma(); init(); }
+      // Stats
+      document.getElementById('stat-totale').innerText = stats.totale || 0;
+      if (Array.isArray(recs) && recs.length > 0) {
+        const media = recs.reduce((s, r) => s + parseFloat(r.voto), 0) / recs.length;
+        document.getElementById('stat-media').innerText = media.toFixed(1);
+      } else {
+        document.getElementById('stat-media').innerText = '—';
+      }
 
-        async function save(id) {
-            await fetch(`https://opinia-backend.onrender.com/recensioni/${id}`, {
-                method: 'PUT', headers: {'Content-Type':'application/json'},
-                body: JSON.stringify({ voto: document.getElementById(`voto-${id}`).value, testo: document.getElementById(`testo-${id}`).value })
-            });
-            init();
-        }
-        init();
-    </script>
+      // Lista
+      lista.innerHTML = '';
+      if (!Array.isArray(recs) || recs.length === 0) {
+        lista.innerHTML = '<p class="empty-msg">Nessuna recensione ancora. Vai sulla home e inizia!</p>';
+        return;
+      }
+
+      recs.forEach(r => lista.appendChild(buildCard(r)));
+
+    } catch (e) {
+      lista.innerHTML = '<p class="empty-msg">Errore nel caricamento.</p>';
+      console.error(e);
+    }
+  }
+
+  // ── BUILD CARD ───────────────────────────────────────────────
+  function buildCard(r) {
+    const d = document.createElement('div');
+    d.id    = `card-${r.id_recensione}`;
+    d.className = 'review-card';
+
+    const stars  = '★'.repeat(Math.min(5, Math.max(1, Math.round(r.voto))));
+    const data   = new Date(r.data_recensione).toLocaleDateString('it-IT', { day:'2-digit', month:'short', year:'numeric' });
+
+    d.innerHTML = `
+      <img src="${r.copertina_url}" class="review-img"
+           onerror="this.src='https://via.placeholder.com/50x72?text=?'" alt="${r.titolo}">
+      <div class="review-body">
+        <div class="review-title">${r.titolo}</div>
+        <div class="review-tipo">${r.tipo}</div>
+
+        <div id="view-${r.id_recensione}">
+          <div class="review-stars">${stars}</div>
+          ${r.testo ? `<div class="review-testo">"${r.testo}"</div>` : ''}
+          <div class="review-date">${data}</div>
+          <div class="review-actions">
+            <button class="btn-sm btn-edit"   onclick="apriEdit(${r.id_recensione}, ${r.voto}, \`${r.testo.replace(/`/g,"'")}\`)">Modifica</button>
+            <button class="btn-sm btn-delete" onclick="chiediElimina(${r.id_recensione})">Elimina</button>
+          </div>
+        </div>
+
+        <div class="edit-form" id="edit-${r.id_recensione}">
+          <input class="edit-voto" type="number" id="ev-${r.id_recensione}" min="1" max="5" value="${r.voto}">
+          <span style="font-size:0.75rem; color:#666;"> / 5 ★</span>
+          <textarea class="edit-testo" id="et-${r.id_recensione}">${r.testo}</textarea>
+          <div class="edit-actions">
+            <button class="btn-sm btn-save"   onclick="salvaMod(${r.id_recensione})">Salva</button>
+            <button class="btn-sm btn-cancel" onclick="chiudiEdit(${r.id_recensione})">Annulla</button>
+          </div>
+        </div>
+      </div>`;
+    return d;
+  }
+
+  // ── MODIFICA ─────────────────────────────────────────────────
+  function apriEdit(id, voto, testo) {
+    document.getElementById(`view-${id}`).style.display = 'none';
+    document.getElementById(`edit-${id}`).classList.add('open');
+    document.getElementById(`ev-${id}`).value = voto;
+    document.getElementById(`et-${id}`).value = testo;
+  }
+  function chiudiEdit(id) {
+    document.getElementById(`view-${id}`).style.display = '';
+    document.getElementById(`edit-${id}`).classList.remove('open');
+  }
+  async function salvaMod(id) {
+    const voto  = document.getElementById(`ev-${id}`).value;
+    const testo = document.getElementById(`et-${id}`).value.trim();
+    if (voto < 1 || voto > 5) return showToast('⚠️ Voto tra 1 e 5.');
+
+    try {
+      const res = await fetch(`${API_BASE}/recensioni/${id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ voto, testo }),
+      });
+      if (res.ok) { showToast('✅ Recensione aggiornata!'); init(); }
+      else showToast('❌ Errore aggiornamento.');
+    } catch { showToast('❌ Errore di rete.'); }
+  }
+
+  // ── ELIMINA ──────────────────────────────────────────────────
+  function chiediElimina(id) {
+    idDaEliminare = id;
+    document.getElementById('modal-confirm').classList.add('open');
+    document.getElementById('btn-del-ok').onclick = eseguiElimina;
+  }
+  function chiudiConfirm() {
+    document.getElementById('modal-confirm').classList.remove('open');
+    idDaEliminare = null;
+  }
+  document.getElementById('modal-confirm').addEventListener('click', e => {
+    if (e.target === document.getElementById('modal-confirm')) chiudiConfirm();
+  });
+  async function eseguiElimina() {
+    try {
+      const res = await fetch(`${API_BASE}/recensioni/${idDaEliminare}`, { method: 'DELETE' });
+      chiudiConfirm();
+      if (res.ok) { showToast('🗑️ Recensione eliminata.'); init(); }
+      else showToast('❌ Errore eliminazione.');
+    } catch { showToast('❌ Errore di rete.'); }
+  }
+
+  // ── TOAST ────────────────────────────────────────────────────
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.innerText = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 3000);
+  }
+
+  init();
+</script>
 </body>
 </html>

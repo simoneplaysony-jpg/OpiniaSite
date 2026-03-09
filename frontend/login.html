@@ -1,69 +1,194 @@
 <!DOCTYPE html>
 <html lang="it">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Opinia - Accedi</title>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bulma@0.9.4/css/bulma.min.css">
-    <style>
-        body { background-color: #0b0b0b; min-height: 100vh; display: flex; align-items: center; justify-content: center; margin: 0; font-family: 'Segoe UI', sans-serif; }
-        .box { background-color: #1a1a1a !important; width: 100%; max-width: 400px; border-radius: 12px; border: 1px solid #333; box-shadow: 0 8px 16px rgba(0,0,0,0.5); padding: 2rem; }
-        .input { background-color: #2c2c2c !important; border-color: #444 !important; color: white !important; height: 3em; }
-        .input:focus { border-color: #00e054 !important; box-shadow: none; }
-        .label { color: #b5b5b5 !important; }
-        .button.is-success { background-color: #00e054; color: #000; font-weight: bold; border: none; }
-        .button.is-success:hover { background-color: #00c649; }
-        .divider { color: #444; display: flex; align-items: center; margin: 20px 0; }
-        .divider::before, .divider::after { content: ""; flex: 1; height: 1px; background: #444; margin: 0 10px; }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Opinia — Accedi</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bulma@0.9.4/css/bulma.min.css">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      background: #0b0b0b;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Segoe UI', sans-serif;
+      padding: 1rem;
+    }
+    .card-login {
+      background: #1a1a1a;
+      border: 1px solid #2a2a2a;
+      border-radius: 16px;
+      padding: 2.5rem 2rem;
+      width: 100%;
+      max-width: 420px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.6);
+    }
+    .logo {
+      font-size: 2rem;
+      font-weight: 900;
+      letter-spacing: 4px;
+      color: #00e054;
+      text-align: center;
+      margin-bottom: 0.3rem;
+    }
+    .tagline {
+      text-align: center;
+      color: #666;
+      font-size: 0.8rem;
+      margin-bottom: 2rem;
+      letter-spacing: 1px;
+    }
+    .field-label {
+      color: #999;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-bottom: 0.4rem;
+    }
+    .my-input {
+      width: 100%;
+      background: #111;
+      border: 1px solid #333;
+      border-radius: 8px;
+      color: white;
+      font-size: 0.95rem;
+      padding: 0.75rem 1rem;
+      outline: none;
+      transition: border-color 0.2s;
+      margin-bottom: 1.2rem;
+    }
+    .my-input:focus { border-color: #00e054; }
+    .my-input::placeholder { color: #444; }
+    .btn-login {
+      width: 100%;
+      background: #00e054;
+      color: #000;
+      font-weight: 800;
+      font-size: 1rem;
+      border: none;
+      border-radius: 8px;
+      padding: 0.85rem;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+      margin-bottom: 1rem;
+    }
+    .btn-login:hover { background: #00c647; }
+    .btn-login:active { transform: scale(0.98); }
+    .btn-login:disabled { background: #1a5c2a; color: #555; cursor: not-allowed; }
+    .divider {
+      display: flex;
+      align-items: center;
+      color: #444;
+      font-size: 0.8rem;
+      margin: 1rem 0;
+      gap: 0.75rem;
+    }
+    .divider::before, .divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: #2a2a2a;
+    }
+    .btn-register {
+      width: 100%;
+      background: transparent;
+      color: #ccc;
+      font-weight: 600;
+      font-size: 0.9rem;
+      border: 1px solid #333;
+      border-radius: 8px;
+      padding: 0.75rem;
+      cursor: pointer;
+      transition: border-color 0.2s, color 0.2s;
+      text-decoration: none;
+      display: block;
+      text-align: center;
+    }
+    .btn-register:hover { border-color: #00e054; color: #00e054; }
+    .msg-error {
+      background: #2d0f0f;
+      border: 1px solid #7a1a1a;
+      border-radius: 8px;
+      color: #ff6b6b;
+      font-size: 0.85rem;
+      padding: 0.6rem 1rem;
+      margin-bottom: 1rem;
+      display: none;
+    }
+    .msg-error.visible { display: block; }
+  </style>
 </head>
 <body>
-    <div class="box">
-        <h1 class="title has-text-white has-text-centered mb-6">OPINIA</h1>
-        
-        <div class="field">
-            <label class="label">Email</label>
-            <div class="control">
-                <input class="input" type="email" id="email" placeholder="latua@email.com">
-            </div>
-        </div>
+  <div class="card-login">
+    <div class="logo">OPINIA</div>
+    <div class="tagline">FILM · GIOCHI · LIBRI</div>
 
-        <div class="field mb-5">
-            <label class="label">Password</label>
-            <div class="control">
-                <input class="input" type="password" id="password" placeholder="******">
-            </div>
-        </div>
+    <div class="msg-error" id="errore"></div>
 
-        <button class="button is-success is-fullwidth is-medium" onclick="eseguiLogin()">Accedi</button>
-        
-        <div class="divider">oppure</div>
-
-        <a href="registrazione.html" class="button is-dark is-fullwidth is-outlined has-text-white">
-            Registrati ora
-        </a>
+    <div>
+      <div class="field-label">Email</div>
+      <input class="my-input" type="email" id="email" placeholder="latua@email.com" autocomplete="email">
+    </div>
+    <div>
+      <div class="field-label">Password</div>
+      <input class="my-input" type="password" id="password" placeholder="••••••••" autocomplete="current-password" onkeydown="if(event.key==='Enter') eseguiLogin()">
     </div>
 
-    <script>
-        const API_BASE = "https://opinia-backend.onrender.com";
+    <button class="btn-login" id="btn-login" onclick="eseguiLogin()">Accedi</button>
 
-        async function eseguiLogin() {
-            const email = document.getElementById('email').value;
-            const password = document.getElementById('password').value;
+    <div class="divider">oppure</div>
 
-            try {
-                const res = await fetch(`${API_BASE}/auth/login`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ email, password })
-                });
-                const data = await res.json();
-                if (res.ok) {
-                    localStorage.setItem('utente', JSON.stringify(data.user));
-                    window.location.href = 'index.html';
-                } else { alert("Credenziali non valide"); }
-            } catch (err) { alert("Errore di connessione al server"); }
+    <a href="registrazione.html" class="btn-register">Crea un account</a>
+  </div>
+
+  <script>
+    const API_BASE = "https://opinia-backend.onrender.com";
+
+    // Se già loggato vai direttamente alla home
+    if (localStorage.getItem('utente')) window.location.href = 'index.html';
+
+    function mostraErrore(msg) {
+      const el = document.getElementById('errore');
+      el.innerText = msg;
+      el.classList.add('visible');
+    }
+
+    async function eseguiLogin() {
+      const email    = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+      const btn      = document.getElementById('btn-login');
+
+      document.getElementById('errore').classList.remove('visible');
+
+      if (!email || !password) return mostraErrore('Inserisci email e password.');
+
+      btn.disabled = true;
+      btn.innerText = 'Accesso in corso...';
+
+      try {
+        const res  = await fetch(`${API_BASE}/auth/login`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password }),
+        });
+        const data = await res.json();
+
+        if (res.ok) {
+          localStorage.setItem('utente', JSON.stringify(data.user));
+          window.location.href = 'index.html';
+        } else {
+          mostraErrore(data.error || 'Credenziali non valide.');
         }
-    </script>
+      } catch {
+        mostraErrore('Impossibile contattare il server. Riprova tra poco.');
+      } finally {
+        btn.disabled = false;
+        btn.innerText = 'Accedi';
+      }
+    }
+  </script>
 </body>
 </html>
